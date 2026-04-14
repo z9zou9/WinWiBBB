@@ -93,7 +93,7 @@ export default function DashboardScreen() {
         />
 
         {/* Quick Actions */}
-        <Animated.View entering={FadeInDown.delay(200).springify()} style={styles.quickActions}>
+        <View style={styles.quickActions}>
           <QuickActionButton
             icon={<Ionicons name="add" size={24} color="#fff" />}
             label={t.createInvoice}
@@ -115,10 +115,10 @@ export default function DashboardScreen() {
             label="Plus"
             onPress={() => {}}
           />
-        </Animated.View>
+        </View>
 
         {/* Stats row */}
-        <Animated.View entering={FadeInDown.delay(280).springify()} style={styles.statsRow}>
+        <View style={styles.statsRow}>
           <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.miniStatValue, { color: colors.primary }]}>{customers.length}</Text>
             <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.customers}</Text>
@@ -131,7 +131,7 @@ export default function DashboardScreen() {
             <Text style={[styles.miniStatValue, { color: colors.success }]}>{invoices.length}</Text>
             <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.invoices}</Text>
           </View>
-        </Animated.View>
+        </View>
 
         {/* Recent Transactions */}
         <View style={styles.section}>
