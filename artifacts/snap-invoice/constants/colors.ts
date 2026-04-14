@@ -1,95 +1,95 @@
 const colors = {
   light: {
-    text: "#0F1629",
-    tint: "#1E3AFF",
+    text: "#F1F5F9",
+    tint: "#A78BFA",
 
-    // Core surfaces
-    background: "#F2F4F8",
-    foreground: "#0F1629",
+    // Core surfaces — dark premium
+    background: "#0C0E1A",
+    foreground: "#F1F5F9",
 
     // Cards / elevated surfaces
-    card: "#FFFFFF",
-    cardForeground: "#0F1629",
+    card: "#151928",
+    cardForeground: "#F1F5F9",
 
-    // Primary — deep navy blue
-    primary: "#1B2CC1",
+    // Primary — rich violet (not harsh blue)
+    primary: "#7C6FF7",
     primaryForeground: "#FFFFFF",
 
-    // Secondary / accent — bright electric blue
-    secondary: "#EEF1FF",
-    secondaryForeground: "#1B2CC1",
+    // Secondary — dark violet surface
+    secondary: "#1E2340",
+    secondaryForeground: "#A78BFA",
 
     // Muted
-    muted: "#F0F2F8",
-    mutedForeground: "#8892A4",
+    muted: "#1A1E30",
+    mutedForeground: "#6B7A99",
 
-    // Accent
-    accent: "#2563EB",
-    accentForeground: "#FFFFFF",
+    // Accent — emerald green
+    accent: "#34D399",
+    accentForeground: "#000000",
 
     // Destructive
-    destructive: "#EF4444",
+    destructive: "#F43F5E",
     destructiveForeground: "#FFFFFF",
 
     // Status
     success: "#10B981",
-    successForeground: "#FFFFFF",
-    warning: "#F59E0B",
-    warningForeground: "#FFFFFF",
+    successForeground: "#000000",
+    warning: "#FBBF24",
+    warningForeground: "#000000",
 
     // Borders / inputs
-    border: "#E8EBF4",
-    input: "#E8EBF4",
+    border: "#1E2540",
+    input: "#1A1E30",
 
-    // Gradient card colors (dark navy)
-    cardGradientStart: "#1B2CC1",
-    cardGradientEnd: "#0D1B8E",
-    cardGradientAccent: "#2563EB",
+    // Hero card gradient
+    cardGradientStart: "#6D28D9",
+    cardGradientEnd: "#4C1D95",
+    cardGradientAccent: "#7C6FF7",
 
     // Surfaces
-    surfaceElevated: "#FFFFFF",
-    divider: "#F0F2F8",
+    surfaceElevated: "#1C2138",
+    divider: "#1E2540",
   },
 
   dark: {
     text: "#F1F5F9",
-    tint: "#60A5FA",
+    tint: "#A78BFA",
 
-    background: "#080D24",
+    background: "#0C0E1A",
     foreground: "#F1F5F9",
 
-    card: "#111827",
+    card: "#151928",
     cardForeground: "#F1F5F9",
 
-    primary: "#3B5BFA",
+    primary: "#7C6FF7",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#1A2461",
-    secondaryForeground: "#93C5FD",
+    secondary: "#1E2340",
+    secondaryForeground: "#A78BFA",
 
-    muted: "#1E293B",
-    mutedForeground: "#64748B",
+    muted: "#1A1E30",
+    mutedForeground: "#6B7A99",
 
-    accent: "#2563EB",
-    accentForeground: "#FFFFFF",
+    accent: "#34D399",
+    accentForeground: "#000000",
 
-    destructive: "#EF4444",
+    destructive: "#F43F5E",
     destructiveForeground: "#FFFFFF",
 
-    success: "#22C55E",
-    successForeground: "#FFFFFF",
-    warning: "#F59E0B",
-    warningForeground: "#FFFFFF",
+    success: "#10B981",
+    successForeground: "#000000",
+    warning: "#FBBF24",
+    warningForeground: "#000000",
 
-    border: "#1E293B",
-    input: "#1E293B",
+    border: "#1E2540",
+    input: "#1A1E30",
 
-    cardGradientStart: "#1B2CC1",
-    cardGradientEnd: "#0D1B8E",
-    cardGradientAccent: "#2563EB",
+    cardGradientStart: "#6D28D9",
+    cardGradientEnd: "#4C1D95",
+    cardGradientAccent: "#7C6FF7",
 
-    surfaceElevated: "#111827",
-    divider: "#1E293B",
+    surfaceElevated: "#1C2138",
+    divider: "#1E2540",
   },
 
   radius: 16,

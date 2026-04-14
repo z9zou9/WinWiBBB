@@ -1,7 +1,13 @@
 import { Feather } from "@expo/vector-icons";
 import React from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, {
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+} from "react-native-reanimated";
 
 import { Product } from "@/context/ProductsContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -21,24 +27,42 @@ export function ProductCard({ product, onEdit, onDelete, onSelect, selected, ind
   const colors = useColors();
   const { isRTL } = useLanguage();
   const { currency } = useSettings();
+  const scale = useSharedValue(1);
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePress = () => {
+    if (!onSelect) return;
+    scale.value = withSequence(
+      withSpring(0.94, { damping: 12, stiffness: 220 }),
+      withSpring(1.03, { damping: 12 }),
+      withSpring(1, { damping: 14 })
+    );
+    onSelect();
+  };
 
   return (
-    <Animated.View entering={FadeInDown.delay(index * 70).springify()}>
+    <Animated.View entering={FadeInDown.delay(index * 60).springify()} style={animStyle}>
       <TouchableOpacity
         style={[
           styles.card,
           {
-            backgroundColor: selected ? colors.primary + "0E" : colors.card,
+            backgroundColor: selected ? colors.primary + "18" : colors.card,
             borderColor: selected ? colors.primary : colors.border,
             borderWidth: selected ? 1.5 : 1,
           },
         ]}
-        onPress={onSelect}
-        activeOpacity={onSelect ? 0.65 : 1}
+        onPress={handlePress}
+        activeOpacity={onSelect ? 1 : 1}
       >
         <View style={[styles.row, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          {/* Image / icon */}
-          <View style={[styles.imgBox, { backgroundColor: selected ? colors.secondary : colors.muted }]}>
+          <View style={[styles.imgBox, {
+            backgroundColor: selected ? colors.primary + "22" : colors.muted,
+            borderColor: selected ? colors.primary + "55" : colors.border,
+            borderWidth: 1,
+          }]}>
             {product.imageUri ? (
               <Image source={{ uri: product.imageUri }} style={styles.img} resizeMode="cover" />
             ) : (
@@ -46,7 +70,6 @@ export function ProductCard({ product, onEdit, onDelete, onSelect, selected, ind
             )}
           </View>
 
-          {/* Info */}
           <View style={[styles.info, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
             <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>
               {product.name}
@@ -56,24 +79,29 @@ export function ProductCard({ product, onEdit, onDelete, onSelect, selected, ind
                 {product.description}
               </Text>
             ) : null}
-            <View style={[styles.priceTag, { backgroundColor: selected ? colors.primary : colors.secondary }]}>
-              <Text style={[styles.priceText, { color: selected ? "#fff" : colors.primary }]}>
+            <View style={[styles.priceTag, {
+              backgroundColor: selected ? colors.primary : colors.secondary,
+            }]}>
+              <Text style={[styles.priceText, { color: selected ? "#fff" : colors.secondaryForeground }]}>
                 {product.price.toFixed(2)} {currency}
               </Text>
             </View>
           </View>
 
-          {/* Actions or check */}
           {onSelect ? (
-            <View style={[styles.checkCircle, { backgroundColor: selected ? colors.primary : colors.muted }]}>
+            <View style={[styles.checkCircle, {
+              backgroundColor: selected ? colors.primary : colors.muted,
+              borderColor: selected ? colors.primary : colors.border,
+              borderWidth: 1,
+            }]}>
               <Feather name="check" size={14} color={selected ? "#fff" : colors.mutedForeground} />
             </View>
           ) : (
-            <View style={[styles.actionsCol, { alignItems: isRTL ? "flex-start" : "flex-end" }]}>
-              <TouchableOpacity onPress={onEdit} style={[styles.actionBtn, { backgroundColor: colors.secondary }]}>
+            <View style={styles.actionsCol}>
+              <TouchableOpacity onPress={onEdit} style={[styles.actionBtn, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "40", borderWidth: 1 }]}>
                 <Feather name="edit-2" size={14} color={colors.primary} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={onDelete} style={[styles.actionBtn, { backgroundColor: colors.destructive + "15" }]}>
+              <TouchableOpacity onPress={onDelete} style={[styles.actionBtn, { backgroundColor: colors.destructive + "22", borderColor: colors.destructive + "40", borderWidth: 1 }]}>
                 <Feather name="trash-2" size={14} color={colors.destructive} />
               </TouchableOpacity>
             </View>
@@ -91,27 +119,24 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 10,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
     shadowRadius: 8,
-    elevation: 2,
+    elevation: 3,
   },
   row: {
     alignItems: "center",
     gap: 12,
   },
   imgBox: {
-    width: 50,
-    height: 50,
+    width: 52,
+    height: 52,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
   },
-  img: {
-    width: 50,
-    height: 50,
-  },
+  img: { width: 52, height: 52 },
   info: {
     flex: 1,
     gap: 4,
@@ -126,9 +151,9 @@ const styles = StyleSheet.create({
   },
   priceTag: {
     alignSelf: "flex-start",
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 7,
     marginTop: 2,
   },
   priceText: {
@@ -146,8 +171,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkCircle: {
-    width: 28,
-    height: 28,
+    width: 30,
+    height: 30,
     borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",

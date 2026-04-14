@@ -31,16 +31,10 @@ function formatDate(isoDate: string) {
 }
 
 function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .substring(0, 2)
-    .toUpperCase();
+  return name.split(" ").map((w) => w[0]).join("").substring(0, 2).toUpperCase();
 }
 
-const AVATAR_COLORS = ["#1B2CC1", "#2563EB", "#0D9488", "#7C3AED", "#DC2626", "#D97706"];
-
+const AVATAR_COLORS = ["#7C6FF7", "#34D399", "#FBBF24", "#F43F5E", "#06B6D4", "#A78BFA"];
 function getAvatarColor(name: string) {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
@@ -64,7 +58,7 @@ export default function DashboardScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 120 }}
+        contentContainerStyle={{ paddingBottom: 130 }}
       >
         {/* Header */}
         <View style={[styles.header, { paddingTop: topPad + 12 }]}>
@@ -101,34 +95,37 @@ export default function DashboardScreen() {
             primary
           />
           <QuickActionButton
-            icon={<Ionicons name="people-outline" size={22} color={colors.primary} />}
+            icon={<Ionicons name="people-outline" size={22} color="#34D399" />}
             label={t.customers}
+            accentColor="#34D399"
             onPress={() => {}}
           />
           <QuickActionButton
-            icon={<MaterialCommunityIcons name="package-variant-closed" size={22} color={colors.primary} />}
+            icon={<MaterialCommunityIcons name="package-variant-closed" size={22} color="#FBBF24" />}
             label={t.products}
+            accentColor="#FBBF24"
             onPress={() => {}}
           />
           <QuickActionButton
-            icon={<Feather name="more-horizontal" size={22} color={colors.primary} />}
+            icon={<Feather name="more-horizontal" size={22} color="#06B6D4" />}
             label="Plus"
+            accentColor="#06B6D4"
             onPress={() => {}}
           />
         </View>
 
         {/* Stats row */}
         <View style={styles.statsRow}>
-          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.miniStatValue, { color: colors.primary }]}>{customers.length}</Text>
+          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: "#7C6FF7" + "30", borderWidth: 1 }]}>
+            <Text style={[styles.miniStatValue, { color: "#7C6FF7" }]}>{customers.length}</Text>
             <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.customers}</Text>
           </View>
-          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.miniStatValue, { color: colors.accent }]}>{products.length}</Text>
+          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: "#34D399" + "30", borderWidth: 1 }]}>
+            <Text style={[styles.miniStatValue, { color: "#34D399" }]}>{products.length}</Text>
             <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.products}</Text>
           </View>
-          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.miniStatValue, { color: colors.success }]}>{invoices.length}</Text>
+          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: "#FBBF24" + "30", borderWidth: 1 }]}>
+            <Text style={[styles.miniStatValue, { color: "#FBBF24" }]}>{invoices.length}</Text>
             <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.invoices}</Text>
           </View>
         </View>
@@ -146,10 +143,10 @@ export default function DashboardScreen() {
 
           {recentInvoices.length === 0 ? (
             <Animated.View
-              entering={FadeInDown.delay(320).springify()}
+              entering={FadeInDown.springify()}
               style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
-              <View style={[styles.emptyIcon, { backgroundColor: colors.secondary }]}>
+              <View style={[styles.emptyIcon, { backgroundColor: colors.primary + "22" }]}>
                 <Ionicons name="receipt-outline" size={28} color={colors.primary} />
               </View>
               <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{t.noInvoicesYet}</Text>
@@ -168,7 +165,7 @@ export default function DashboardScreen() {
               {recentInvoices.map((invoice, i) => (
                 <Animated.View
                   key={invoice.id}
-                  entering={FadeInRight.delay(300 + i * 60).springify()}
+                  entering={FadeInRight.delay(i * 60).springify()}
                 >
                   <TouchableOpacity
                     style={[
@@ -179,8 +176,8 @@ export default function DashboardScreen() {
                     onPress={() => router.push({ pathname: "/invoice-preview", params: { id: invoice.id } })}
                     activeOpacity={0.6}
                   >
-                    <View style={[styles.txAvatar, { backgroundColor: getAvatarColor(invoice.customerName) }]}>
-                      <Text style={styles.txAvatarText}>{getInitials(invoice.customerName)}</Text>
+                    <View style={[styles.txAvatar, { backgroundColor: getAvatarColor(invoice.customerName) + "25", borderColor: getAvatarColor(invoice.customerName) + "55", borderWidth: 1 }]}>
+                      <Text style={[styles.txAvatarText, { color: getAvatarColor(invoice.customerName) }]}>{getInitials(invoice.customerName)}</Text>
                     </View>
                     <View style={[styles.txInfo, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
                       <Text style={[styles.txName, { color: colors.foreground }]} numberOfLines={1}>
@@ -222,13 +219,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   greetingLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
     textTransform: "uppercase",
     letterSpacing: 1,
   },
   greetingValue: {
-    fontSize: 24,
+    fontSize: 26,
     fontFamily: "Inter_700Bold",
   },
   notifBtn: {
@@ -249,18 +246,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     marginHorizontal: 16,
-    marginBottom: 24,
+    marginBottom: 26,
   },
   miniStat: {
     flex: 1,
     borderRadius: 16,
-    borderWidth: 1,
     padding: 14,
     alignItems: "center",
-    gap: 4,
+    gap: 5,
   },
   miniStatValue: {
-    fontSize: 22,
+    fontSize: 24,
     fontFamily: "Inter_700Bold",
   },
   miniStatLabel: {
@@ -292,9 +288,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   emptyIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
+    width: 62,
+    height: 62,
+    borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
@@ -338,7 +334,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   txAvatarText: {
-    color: "#fff",
     fontSize: 14,
     fontFamily: "Inter_700Bold",
   },

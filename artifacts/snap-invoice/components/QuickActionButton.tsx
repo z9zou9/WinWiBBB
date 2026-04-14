@@ -14,9 +14,10 @@ interface QuickActionButtonProps {
   label: string;
   onPress: () => void;
   primary?: boolean;
+  accentColor?: string;
 }
 
-export function QuickActionButton({ icon, label, onPress, primary }: QuickActionButtonProps) {
+export function QuickActionButton({ icon, label, onPress, primary, accentColor }: QuickActionButtonProps) {
   const colors = useColors();
   const scale = useSharedValue(1);
 
@@ -25,9 +26,21 @@ export function QuickActionButton({ icon, label, onPress, primary }: QuickAction
   }));
 
   const handlePress = () => {
-    scale.value = withSequence(withSpring(0.88, { damping: 10 }), withSpring(1, { damping: 12 }));
+    scale.value = withSequence(
+      withSpring(0.82, { damping: 10, stiffness: 220 }),
+      withSpring(1.06, { damping: 12, stiffness: 180 }),
+      withSpring(1, { damping: 14 })
+    );
     onPress();
   };
+
+  const bgColor = primary
+    ? colors.primary
+    : accentColor
+    ? accentColor + "22"
+    : colors.muted;
+
+  const iconColor = accentColor ?? colors.primary;
 
   return (
     <TouchableOpacity onPress={handlePress} activeOpacity={1} style={styles.container}>
@@ -35,14 +48,23 @@ export function QuickActionButton({ icon, label, onPress, primary }: QuickAction
         <View
           style={[
             styles.iconCircle,
-            primary
-              ? { backgroundColor: colors.primary }
-              : { backgroundColor: colors.card, shadowColor: colors.border, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.5, shadowRadius: 8, elevation: 4 },
+            {
+              backgroundColor: bgColor,
+              shadowColor: primary ? colors.primary : (accentColor ?? colors.primary),
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: primary ? 0.5 : 0.3,
+              shadowRadius: 10,
+              elevation: primary ? 8 : 4,
+              borderWidth: primary ? 0 : 1,
+              borderColor: primary ? "transparent" : colors.border,
+            },
           ]}
         >
           {icon}
         </View>
-        <Text style={[styles.label, { color: colors.foreground }]} numberOfLines={1}>{label}</Text>
+        <Text style={[styles.label, { color: colors.mutedForeground }]} numberOfLines={1}>
+          {label}
+        </Text>
       </Animated.View>
     </TouchableOpacity>
   );

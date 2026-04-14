@@ -19,11 +19,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 
 const ICONS: Record<string, { active: React.ComponentProps<typeof Ionicons>["name"]; inactive: React.ComponentProps<typeof Ionicons>["name"] }> = {
-  index:     { active: "home",          inactive: "home-outline" },
-  customers: { active: "people",        inactive: "people-outline" },
-  invoices:  { active: "receipt",       inactive: "receipt-outline" },
-  products:  { active: "cube",          inactive: "cube-outline" },
-  settings:  { active: "settings",      inactive: "settings-outline" },
+  index:     { active: "home",     inactive: "home-outline" },
+  customers: { active: "people",   inactive: "people-outline" },
+  invoices:  { active: "receipt",  inactive: "receipt-outline" },
+  products:  { active: "cube",     inactive: "cube-outline" },
+  settings:  { active: "settings", inactive: "settings-outline" },
 };
 
 function TabButton({
@@ -46,8 +46,9 @@ function TabButton({
 
   const handlePress = () => {
     scale.value = withSequence(
-      withSpring(0.82, { damping: 12, stiffness: 200 }),
-      withSpring(1, { damping: 14, stiffness: 180 })
+      withSpring(0.78, { damping: 10, stiffness: 250 }),
+      withSpring(1.08, { damping: 12, stiffness: 180 }),
+      withSpring(1, { damping: 15 })
     );
     onPress();
   };
@@ -57,12 +58,7 @@ function TabButton({
   if (isCenter) {
     return (
       <View style={styles.centerWrapper}>
-        <TouchableOpacity
-          onPress={handlePress}
-          onLongPress={onLongPress}
-          activeOpacity={1}
-          style={styles.centerTouchable}
-        >
+        <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.centerTouchable}>
           <Animated.View
             style={[
               animStyle,
@@ -80,15 +76,10 @@ function TabButton({
   const icons = ICONS[route.name] ?? { active: "ellipse", inactive: "ellipse-outline" };
 
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      onLongPress={onLongPress}
-      activeOpacity={1}
-      style={styles.tabBtn}
-    >
-      <Animated.View style={animStyle}>
+    <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.tabBtn}>
+      <Animated.View style={[animStyle, styles.tabIconWrap]}>
         {isFocused ? (
-          <View style={[styles.activeIndicator, { backgroundColor: colors.secondary }]}>
+          <View style={[styles.activeIndicator, { backgroundColor: colors.primary + "30" }]}>
             <Ionicons name={icons.active} size={22} color={colors.primary} />
           </View>
         ) : (
@@ -102,7 +93,6 @@ function TabButton({
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-
   const bottomOffset = Math.max(insets.bottom, 16);
 
   const tabBarContent = (
@@ -110,27 +100,12 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
       {state.routes.map((route, index) => {
         const isFocused = state.index === index;
         const onPress = () => {
-          const event = navigation.emit({
-            type: "tabPress",
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name);
-          }
+          const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+          if (!isFocused && !event.defaultPrevented) navigation.navigate(route.name);
         };
-        const onLongPress = () => {
-          navigation.emit({ type: "tabLongPress", target: route.key });
-        };
-
+        const onLongPress = () => navigation.emit({ type: "tabLongPress", target: route.key });
         return (
-          <TabButton
-            key={route.key}
-            route={route}
-            isFocused={isFocused}
-            onPress={onPress}
-            onLongPress={onLongPress}
-          />
+          <TabButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />
         );
       })}
     </View>
@@ -143,11 +118,11 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
           styles.floatingBar,
           {
             bottom: bottomOffset + 8,
-            // @ts-ignore - web-only style
-            backdropFilter: "blur(24px)",
-            WebkitBackdropFilter: "blur(24px)",
-            backgroundColor: "rgba(255,255,255,0.28)",
-            borderColor: "rgba(255,255,255,0.35)",
+            // @ts-ignore
+            backdropFilter: "blur(28px)",
+            WebkitBackdropFilter: "blur(28px)",
+            backgroundColor: "rgba(15,18,36,0.55)",
+            borderColor: "rgba(124,111,247,0.2)",
           },
         ]}
       >
@@ -157,19 +132,9 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   }
 
   return (
-    <View style={[styles.floatingBar, { bottom: bottomOffset + 8 }]}>
-      <BlurView
-        intensity={60}
-        tint="light"
-        style={StyleSheet.absoluteFillObject}
-      />
-      <View
-        style={[
-          StyleSheet.absoluteFillObject,
-          styles.glassOverlay,
-          { backgroundColor: "rgba(255,255,255,0.22)", borderColor: "rgba(255,255,255,0.3)" },
-        ]}
-      />
+    <View style={[styles.floatingBar, { bottom: bottomOffset + 8, borderColor: "rgba(124,111,247,0.2)" }]}>
+      <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFillObject} />
+      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: "rgba(13,15,28,0.7)", borderRadius: 28 }]} />
       {tabBarContent}
     </View>
   );
@@ -184,15 +149,11 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: "hidden",
     borderWidth: 1,
-    shadowColor: "#000",
+    shadowColor: "#7C6FF7",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.10,
-    shadowRadius: 28,
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
     elevation: 16,
-  },
-  glassOverlay: {
-    borderRadius: 28,
-    borderWidth: 1,
   },
   inner: {
     flex: 1,
@@ -206,10 +167,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     height: "100%",
   },
+  tabIconWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
   activeIndicator: {
-    width: 44,
-    height: 34,
-    borderRadius: 11,
+    width: 46,
+    height: 36,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -229,10 +194,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 28,
-    shadowColor: "#1B2CC1",
+    shadowColor: "#7C6FF7",
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.45,
-    shadowRadius: 14,
-    elevation: 10,
+    shadowOpacity: 0.55,
+    shadowRadius: 16,
+    elevation: 12,
   },
 });
