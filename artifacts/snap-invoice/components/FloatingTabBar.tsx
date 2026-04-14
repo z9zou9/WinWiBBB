@@ -144,10 +144,10 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
           {
             bottom: bottomOffset + 8,
             // @ts-ignore - web-only style
-            backdropFilter: "blur(20px)",
-            WebkitBackdropFilter: "blur(20px)",
-            backgroundColor: "rgba(255,255,255,0.82)",
-            borderColor: "rgba(255,255,255,0.6)",
+            backdropFilter: "blur(24px)",
+            WebkitBackdropFilter: "blur(24px)",
+            backgroundColor: "rgba(255,255,255,0.28)",
+            borderColor: "rgba(255,255,255,0.35)",
           },
         ]}
       >
@@ -159,7 +159,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   return (
     <View style={[styles.floatingBar, { bottom: bottomOffset + 8 }]}>
       <BlurView
-        intensity={80}
+        intensity={60}
         tint="light"
         style={StyleSheet.absoluteFillObject}
       />
@@ -167,7 +167,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
         style={[
           StyleSheet.absoluteFillObject,
           styles.glassOverlay,
-          { backgroundColor: "rgba(255,255,255,0.72)", borderColor: "rgba(255,255,255,0.6)" },
+          { backgroundColor: "rgba(255,255,255,0.22)", borderColor: "rgba(255,255,255,0.3)" },
         ]}
       />
       {tabBarContent}
@@ -184,10 +184,10 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: "hidden",
     borderWidth: 1,
-    shadowColor: "#1B2CC1",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
+    shadowOpacity: 0.10,
+    shadowRadius: 28,
     elevation: 16,
   },
   glassOverlay: {
