@@ -63,14 +63,12 @@ export function GlassButton({
   const handlePress = () => {
     if (disabled) return;
 
-    // Spring micro-interaction: compress → overshoot → settle
     scale.value = withSequence(
       withSpring(0.91, { damping: 10, stiffness: 280 }),
       withSpring(1.05, { damping: 12, stiffness: 200 }),
       withSpring(1,    { damping: 14, stiffness: 160 })
     );
 
-    // Shadow pulse
     glow.value = withSequence(
       withTiming(1, { duration: 80 }),
       withTiming(0, { duration: 320 })
