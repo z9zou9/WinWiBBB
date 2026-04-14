@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Gd2J-Vw7kilxh78Su3HRS"
+uri = "file://artifacts/snap-invoice/assets/images/icon.png"
+type = "image"
+title = "snap invoice app icon"

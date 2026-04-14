@@ -1,0 +1,104 @@
+Build a complete mobile-first invoice app using Flutter.
+
+App Name: SnapInvoice
+
+🌍 Language:
+- The primary language must be Arabic (RTL support required)
+- Support multi-language: Arabic (default), French, English
+- UI must fully support right-to-left layout
+
+🎯 Core Features:
+- Add, edit, delete customers:
+  (name, phone, address, city)
+- Add, edit, delete products:
+  (name, price, description, image)
+- Create invoice with this flow:
+  1. Select customer (bottom sheet)
+  2. Select one or more products (grid with images)
+  3. Choose quantity using stepper (+ / -)
+  4. Generate invoice
+
+🧾 Invoice Output:
+- Display invoice in receipt style (like store receipt)
+- Automatically include current date and time
+- Use monospace font for receipt style
+- Invoice MUST be in French (even if app is Arabic)
+
+- Format like:
+
+----------------------------------------
+Date: générée automatiquement
+----------------------------------------
+Nom        : Nom du client
+Téléphone  : Téléphone
+Adresse    : Adresse
+Ville      : Ville
+----------------------------------------
+Articles:
+- Produit A x2 = prix
+- Produit B x1 = prix
+----------------------------------------
+TOTAL: XXXX DA
+----------------------------------------
+Merci pour votre confiance
+
+🎨 UI/UX Requirements:
+- Modern, clean, mobile-first design
+- Fully optimized for phones
+- Use Material 3
+- RTL layout (important)
+- Rounded corners (20+ radius)
+- Card-based layout with soft shadows
+- Bottom navigation bar:
+  الرئيسية / العملاء / المنتجات / الفواتير / الإعدادات
+
+✨ Animations:
+- Smooth page transitions
+- Add-to-cart animation when selecting product
+- Quantity stepper animation (+ / -)
+- Invoice generation animation (receipt printing effect)
+- Fade-in receipt screen
+- Micro-interactions for buttons
+
+📱 Screens:
+1. Dashboard (ملخص الأرباح وعدد الفواتير)
+2. Customers screen (إدارة العملاء)
+3. Products screen (عرض المنتجات في grid مع صور)
+4. Create Invoice screen
+5. Invoice Preview screen (مهم جداً)
+
+⚙️ Functionality:
+- Auto-calculate totals
+- Store data locally (Hive preferred)
+- Auto-generate date/time
+- Allow editing before final invoice
+- Offline-first app
+
+💡 UX Enhancements:
+- Floating Action Button (FAB) لإنشاء فاتورة بسرعة
+- Bottom sheet لاختيار العميل
+- اختيار المنتجات بطريقة بصرية (grid)
+- Tap to copy invoice text
+- Share invoice (PDF or text / WhatsApp)
+- Quick add product داخل شاشة الفاتورة
+
+🌙 Extra:
+- Dark mode support
+- Language switcher داخل الإعدادات
+- دعم العملة (DA افتراضي)
+- Option to switch invoice language (French default)
+
+🧠 Code Requirements:
+- Clean architecture (folders: UI / Logic / Data)
+- Use Riverpod for state management
+- Modular and scalable structure
+- Well-structured reusable widgets
+
+🎨 Design Style:
+- Premium fintech style
+- Smooth, fast, minimal
+- Focus on simplicity and speed
+
+🚀 Goal:
+Make the app visually impressive, smooth, fast, and extremely easy to use.
+It should feel like a real professional mobile app, not a simple project.
