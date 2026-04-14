@@ -189,14 +189,14 @@ export default function SettingsScreen() {
               <View style={{ flex: 1, alignItems: isRTL ? "flex-end" : "flex-start" }}>
                 <Text style={[styles.themeTitle, { color: colors.foreground }]}>Style de barre</Text>
                 <Text style={[styles.themeSub, { color: colors.mutedForeground }]}>
-                  {tabBarStyle === "liquid-gold" ? "Or liquide (défaut)" : "Verre neumorphique"}
+                  {tabBarStyle === "neumorphic" ? "Neumorphique (défaut)" : "Or liquide"}
                 </Text>
               </View>
             </View>
             <View style={styles.themeOptions}>
               {([
-                { code: "liquid-gold" as const, label: "Or liquide", icon: "star-outline" as const },
                 { code: "neumorphic"  as const, label: "Neumorphique", icon: "layers-outline" as const },
+                { code: "liquid-gold" as const, label: "Or liquide", icon: "star-outline" as const },
               ]).map((opt) => (
                 <TouchableOpacity
                   key={opt.code}

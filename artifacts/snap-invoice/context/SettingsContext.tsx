@@ -22,7 +22,7 @@ const SettingsContext = createContext<SettingsContextType>({
   setInvoiceLanguage: () => {},
   themeMode: "light",
   setThemeMode: () => {},
-  tabBarStyle: "liquid-gold",
+  tabBarStyle: "neumorphic",
   setTabBarStyle: () => {},
 });
 
@@ -30,7 +30,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState("DA");
   const [invoiceLanguage, setInvoiceLanguageState] = useState<"fr" | "en" | "ar">("fr");
   const [themeMode, setThemeModeState] = useState<ThemeMode>("light");
-  const [tabBarStyle, setTabBarStyleState] = useState<TabBarStyle>("liquid-gold");
+  const [tabBarStyle, setTabBarStyleState] = useState<TabBarStyle>("neumorphic");
 
   useEffect(() => {
     Promise.all([
