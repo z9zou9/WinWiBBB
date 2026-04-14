@@ -11,23 +11,25 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Language, useLanguage } from "@/context/LanguageContext";
-import { useSettings } from "@/context/SettingsContext";
+import { ThemeMode, useSettings } from "@/context/SettingsContext";
 import { useColors } from "@/hooks/useColors";
 
 interface OptionChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
+  accentColor?: string;
 }
 
-function OptionChip({ label, selected, onPress }: OptionChipProps) {
+function OptionChip({ label, selected, onPress, accentColor }: OptionChipProps) {
   const colors = useColors();
+  const bg = accentColor ?? colors.primary;
   return (
     <TouchableOpacity
       style={[
         styles.chip,
         selected
-          ? { backgroundColor: colors.primary, borderColor: colors.primary }
+          ? { backgroundColor: bg, borderColor: bg }
           : { backgroundColor: colors.muted, borderColor: colors.border },
       ]}
       onPress={onPress}
@@ -56,11 +58,11 @@ function SectionCard({ title, children }: SectionCardProps) {
 export default function SettingsScreen() {
   const colors = useColors();
   const { t, isRTL, language, setLanguage } = useLanguage();
-  const { currency, setCurrency, invoiceLanguage, setInvoiceLanguage } = useSettings();
+  const { currency, setCurrency, invoiceLanguage, setInvoiceLanguage, themeMode, setThemeMode } = useSettings();
   const insets = useSafeAreaInsets();
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
-  const bottomPad = Platform.OS === "web" ? 120 : 120;
+  const bottomPad = 120;
 
   const languages: { code: Language; label: string; native: string }[] = [
     { code: "ar", label: "Arabic", native: "العربية" },
@@ -76,6 +78,12 @@ export default function SettingsScreen() {
 
   const currencies = ["DA", "EUR", "USD", "MAD", "TND"];
 
+  const themes: { code: ThemeMode; label: string; icon: React.ComponentProps<typeof Ionicons>["name"] }[] = [
+    { code: "light", label: "Clair", icon: "sunny-outline" },
+    { code: "dark", label: "Sombre", icon: "moon-outline" },
+    { code: "system", label: "Système", icon: "phone-portrait-outline" },
+  ];
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: topPad + 8 }]}>
@@ -84,8 +92,8 @@ export default function SettingsScreen() {
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: bottomPad, gap: 0 }} showsVerticalScrollIndicator={false}>
-        {/* App Identity card */}
+      <ScrollView contentContainerStyle={{ paddingBottom: bottomPad }} showsVerticalScrollIndicator={false}>
+        {/* App Identity */}
         <View style={[styles.identityCard, { backgroundColor: colors.primary }]}>
           <View style={[styles.appIconCircle, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
             <Ionicons name="receipt-outline" size={32} color="#fff" />
@@ -97,6 +105,47 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.cards}>
+
+          {/* Theme toggle — PROMINENT */}
+          <View style={[styles.themeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.themeTitleRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+              <View style={[styles.themeIconBox, { backgroundColor: colors.primary + "20" }]}>
+                <Ionicons name={colors.isDark ? "moon" : "sunny"} size={18} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1, alignItems: isRTL ? "flex-end" : "flex-start" }}>
+                <Text style={[styles.themeTitle, { color: colors.foreground }]}>Apparence</Text>
+                <Text style={[styles.themeSub, { color: colors.mutedForeground }]}>
+                  Mode actuel : {themes.find((t) => t.code === themeMode)?.label}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.themeOptions}>
+              {themes.map((theme) => (
+                <TouchableOpacity
+                  key={theme.code}
+                  style={[
+                    styles.themeOption,
+                    {
+                      backgroundColor: themeMode === theme.code ? colors.primary : colors.muted,
+                      borderColor: themeMode === theme.code ? colors.primary : colors.border,
+                    },
+                  ]}
+                  onPress={() => setThemeMode(theme.code)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name={theme.icon}
+                    size={18}
+                    color={themeMode === theme.code ? "#fff" : colors.mutedForeground}
+                  />
+                  <Text style={[styles.themeOptionLabel, { color: themeMode === theme.code ? "#fff" : colors.foreground }]}>
+                    {theme.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
           <SectionCard title={t.language.toUpperCase()}>
             <View style={styles.chipRow}>
               {languages.map((lang) => (
@@ -209,6 +258,53 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
+
+  // Theme card
+  themeCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 16,
+    gap: 14,
+  },
+  themeTitleRow: {
+    alignItems: "center",
+    gap: 12,
+  },
+  themeIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  themeTitle: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+  },
+  themeSub: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    marginTop: 1,
+  },
+  themeOptions: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  themeOption: {
+    flex: 1,
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    gap: 6,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  themeOptionLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+  },
+
   sectionCard: {
     borderRadius: 16,
     borderWidth: 1,

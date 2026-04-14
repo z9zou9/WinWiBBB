@@ -111,6 +111,10 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
     </View>
   );
 
+  const barBg = colors.isDark ? "rgba(13,15,28,0.75)" : "rgba(255,255,255,0.82)";
+  const barBorder = colors.isDark ? "rgba(124,111,247,0.22)" : "rgba(124,111,247,0.18)";
+  const blurTint = colors.isDark ? "dark" : "light";
+
   if (Platform.OS === "web") {
     return (
       <View
@@ -121,8 +125,8 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
             // @ts-ignore
             backdropFilter: "blur(28px)",
             WebkitBackdropFilter: "blur(28px)",
-            backgroundColor: "rgba(15,18,36,0.55)",
-            borderColor: "rgba(124,111,247,0.2)",
+            backgroundColor: barBg,
+            borderColor: barBorder,
           },
         ]}
       >
@@ -132,9 +136,9 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   }
 
   return (
-    <View style={[styles.floatingBar, { bottom: bottomOffset + 8, borderColor: "rgba(124,111,247,0.2)" }]}>
-      <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFillObject} />
-      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: "rgba(13,15,28,0.7)", borderRadius: 28 }]} />
+    <View style={[styles.floatingBar, { bottom: bottomOffset + 8, borderColor: barBorder }]}>
+      <BlurView intensity={60} tint={blurTint} style={StyleSheet.absoluteFillObject} />
+      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: barBg, borderRadius: 28 }]} />
       {tabBarContent}
     </View>
   );

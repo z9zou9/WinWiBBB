@@ -1,31 +1,30 @@
 const colors = {
   light: {
-    text: "#F1F5F9",
-    tint: "#A78BFA",
+    text: "#1A1D2E",
+    tint: "#7C6FF7",
 
-    // Core surfaces — dark premium
-    background: "#0C0E1A",
-    foreground: "#F1F5F9",
+    // Cool light background — not pure white
+    background: "#F4F5FB",
+    foreground: "#1A1D2E",
 
-    // Cards / elevated surfaces
-    card: "#151928",
-    cardForeground: "#F1F5F9",
+    card: "#FFFFFF",
+    cardForeground: "#1A1D2E",
 
-    // Primary — rich violet (not harsh blue)
+    // Primary — rich violet
     primary: "#7C6FF7",
     primaryForeground: "#FFFFFF",
 
-    // Secondary — dark violet surface
-    secondary: "#1E2340",
-    secondaryForeground: "#A78BFA",
+    // Secondary — light violet tint
+    secondary: "#EEF0FF",
+    secondaryForeground: "#5B52D6",
 
     // Muted
-    muted: "#1A1E30",
-    mutedForeground: "#6B7A99",
+    muted: "#F0F1F8",
+    mutedForeground: "#7B829C",
 
-    // Accent — emerald green
-    accent: "#34D399",
-    accentForeground: "#000000",
+    // Accent — emerald
+    accent: "#10B981",
+    accentForeground: "#FFFFFF",
 
     // Destructive
     destructive: "#F43F5E",
@@ -33,22 +32,21 @@ const colors = {
 
     // Status
     success: "#10B981",
-    successForeground: "#000000",
-    warning: "#FBBF24",
-    warningForeground: "#000000",
+    successForeground: "#FFFFFF",
+    warning: "#F59E0B",
+    warningForeground: "#FFFFFF",
 
-    // Borders / inputs
-    border: "#1E2540",
-    input: "#1A1E30",
+    // Borders
+    border: "#E4E6F0",
+    input: "#F0F1F8",
 
-    // Hero card gradient
+    // Hero card gradient layers
     cardGradientStart: "#6D28D9",
     cardGradientEnd: "#4C1D95",
     cardGradientAccent: "#7C6FF7",
 
-    // Surfaces
-    surfaceElevated: "#1C2138",
-    divider: "#1E2540",
+    surfaceElevated: "#FFFFFF",
+    divider: "#E8EAF2",
   },
 
   dark: {

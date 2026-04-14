@@ -20,18 +20,23 @@ import { InvoicesProvider } from "@/context/InvoicesContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ProductsProvider } from "@/context/ProductsContext";
 import { SettingsProvider } from "@/context/SettingsContext";
+import { useColors } from "@/hooks/useColors";
 
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
-function RootLayoutNav() {
+function AppShell() {
+  const colors = useColors();
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="create-invoice" options={{ headerShown: false, presentation: "modal" }} />
-      <Stack.Screen name="invoice-preview" options={{ headerShown: false, presentation: "modal" }} />
-    </Stack>
+    <>
+      <StatusBar style={colors.isDark ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="create-invoice" options={{ headerShown: false, presentation: "modal" }} />
+        <Stack.Screen name="invoice-preview" options={{ headerShown: false, presentation: "modal" }} />
+      </Stack>
+    </>
   );
 }
 
@@ -53,7 +58,6 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView style={{ flex: 1 }}>
@@ -63,7 +67,7 @@ export default function RootLayout() {
                   <CustomersProvider>
                     <ProductsProvider>
                       <InvoicesProvider>
-                        <RootLayoutNav />
+                        <AppShell />
                       </InvoicesProvider>
                     </ProductsProvider>
                   </CustomersProvider>
