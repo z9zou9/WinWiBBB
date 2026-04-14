@@ -68,6 +68,21 @@ interface Translations {
   no: string;
   da: string;
   thankYou: string;
+  // Dashboard – Revenue
+  today: string;
+  thisWeek: string;
+  thisMonth: string;
+  allTime: string;
+  last7Days: string;
+  topCustomers: string;
+  topProducts: string;
+  seeAll: string;
+  avgInvoice: string;
+  noTopCustomers: string;
+  noTopProducts: string;
+  createFirstInvoice: string;
+  invoicesLabel: string;
+  unitsSold: string;
 }
 
 const translations: Record<Language, Translations> = {
@@ -128,6 +143,20 @@ const translations: Record<Language, Translations> = {
     no: "لا",
     da: "دج",
     thankYou: "شكراً لثقتكم",
+    today: "اليوم",
+    thisWeek: "هذا الأسبوع",
+    thisMonth: "هذا الشهر",
+    allTime: "كل الوقت",
+    last7Days: "آخر 7 أيام",
+    topCustomers: "أفضل العملاء",
+    topProducts: "أفضل المنتجات",
+    seeAll: "عرض الكل",
+    avgInvoice: "متوسط الفاتورة",
+    noTopCustomers: "لا توجد فواتير بعد",
+    noTopProducts: "لا توجد فواتير بعد",
+    createFirstInvoice: "أنشئ أول فاتورة",
+    invoicesLabel: "فاتورة",
+    unitsSold: "وحدة مباعة",
   },
   fr: {
     home: "Accueil",
@@ -186,6 +215,20 @@ const translations: Record<Language, Translations> = {
     no: "Non",
     da: "DA",
     thankYou: "Merci pour votre confiance",
+    today: "Aujourd'hui",
+    thisWeek: "Cette semaine",
+    thisMonth: "Ce mois",
+    allTime: "Tout le temps",
+    last7Days: "7 derniers jours",
+    topCustomers: "Meilleurs clients",
+    topProducts: "Meilleurs produits",
+    seeAll: "Voir tout",
+    avgInvoice: "Moy. Facture",
+    noTopCustomers: "Aucune facture pour l'instant",
+    noTopProducts: "Aucune facture pour l'instant",
+    createFirstInvoice: "Créez votre première facture",
+    invoicesLabel: "facture",
+    unitsSold: "unité vendue",
   },
   en: {
     home: "Home",
@@ -244,6 +287,20 @@ const translations: Record<Language, Translations> = {
     no: "No",
     da: "DA",
     thankYou: "Thank you for your trust",
+    today: "Today",
+    thisWeek: "This Week",
+    thisMonth: "This Month",
+    allTime: "All Time",
+    last7Days: "Last 7 Days",
+    topCustomers: "Top Customers",
+    topProducts: "Top Products",
+    seeAll: "See all",
+    avgInvoice: "Avg Invoice",
+    noTopCustomers: "No invoices yet — top customers will appear here",
+    noTopProducts: "No invoices yet — top products will appear here",
+    createFirstInvoice: "Create your first invoice",
+    invoicesLabel: "invoice",
+    unitsSold: "units sold",
   },
 };
 

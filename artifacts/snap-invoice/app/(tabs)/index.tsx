@@ -1,6 +1,6 @@
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -14,23 +14,17 @@ import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GlassButton } from "@/components/GlassButton";
+import { DailyBarChart } from "@/components/DailyBarChart";
+import { Period, PeriodFilterBar } from "@/components/PeriodFilterBar";
 import { QuickActionButton } from "@/components/QuickActionButton";
 import { RevenueCard } from "@/components/RevenueCard";
+import { RevenueStatsGrid } from "@/components/RevenueStatsGrid";
+import { TopRankingList } from "@/components/TopRankingList";
 import { useCustomers } from "@/context/CustomersContext";
 import { useInvoices } from "@/context/InvoicesContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProducts } from "@/context/ProductsContext";
-import { useSettings } from "@/context/SettingsContext";
 import { useColors } from "@/hooks/useColors";
-
-function formatDate(isoDate: string) {
-  const d = new Date(isoDate);
-  const now = new Date();
-  const diff = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
-  if (diff === 0) return "Aujourd'hui";
-  if (diff === 1) return "Hier";
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function getInitials(name: string) {
   return name.split(" ").map((w) => w[0]).join("").substring(0, 2).toUpperCase();
@@ -43,18 +37,127 @@ function getAvatarColor(name: string) {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
+function formatDate(isoDate: string, todayLabel: string) {
+  const d = new Date(isoDate);
+  const now = new Date();
+  const diff = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
+  if (diff === 0) return todayLabel;
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function startOfDay(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function getPeriodRange(period: Period): { start: Date; end: Date; prevStart: Date; prevEnd: Date } {
+  const now = new Date();
+  const todayStart = startOfDay(now);
+  const todayEnd = new Date(todayStart.getTime() + 86400000 - 1);
+
+  if (period === "today") {
+    const prevStart = new Date(todayStart);
+    prevStart.setDate(prevStart.getDate() - 1);
+    const prevEnd = new Date(todayEnd);
+    prevEnd.setDate(prevEnd.getDate() - 1);
+    return { start: todayStart, end: todayEnd, prevStart, prevEnd };
+  }
+
+  if (period === "week") {
+    const weekStart = new Date(todayStart);
+    weekStart.setDate(todayStart.getDate() - todayStart.getDay());
+    const elapsedMs = now.getTime() - weekStart.getTime();
+    const prevStart = new Date(weekStart);
+    prevStart.setDate(prevStart.getDate() - 7);
+    const prevEnd = new Date(prevStart.getTime() + elapsedMs);
+    return { start: weekStart, end: now, prevStart, prevEnd };
+  }
+
+  if (period === "month") {
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const elapsedMs = now.getTime() - monthStart.getTime();
+    const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const prevMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+    const prevEnd = new Date(Math.min(prevMonthStart.getTime() + elapsedMs, prevMonthEnd.getTime()));
+    return { start: monthStart, end: now, prevStart: prevMonthStart, prevEnd };
+  }
+
+  return {
+    start: new Date(0),
+    end: now,
+    prevStart: new Date(0),
+    prevEnd: new Date(0),
+  };
+}
+
+function GrowthBadge({ value }: { value: number | null }) {
+  if (value === null) return null;
+  const isPositive = value >= 0;
+  const color = isPositive ? "#34D399" : "#F43F5E";
+  const icon = isPositive ? "trending-up" : "trending-down";
+  return (
+    <View style={[growthStyles.badge, { backgroundColor: color + "22" }]}>
+      <Ionicons name={icon} size={12} color={color} />
+      <Text style={[growthStyles.text, { color }]}>
+        {isPositive ? "+" : ""}{value.toFixed(1)}%
+      </Text>
+    </View>
+  );
+}
+
+const growthStyles = StyleSheet.create({
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 3,
+    alignSelf: "flex-start",
+  },
+  text: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+  },
+});
+
 export default function DashboardScreen() {
   const colors = useColors();
   const { t, isRTL } = useLanguage();
-  const { currency } = useSettings();
-  const { invoices, totalRevenue } = useInvoices();
+  const { invoices, totalRevenue, todayRevenue, weekRevenue, monthRevenue, averageInvoiceValue, last7DaysRevenue, topCustomers, topProducts, getRevenueForPeriod } = useInvoices();
   const { customers } = useCustomers();
   const { products } = useProducts();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
+  const [activePeriod, setActivePeriod] = useState<Period>("month");
+
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
   const recentInvoices = invoices.slice(0, 6);
+
+  const { periodRevenue, growthPct } = useMemo(() => {
+    if (activePeriod === "all") {
+      return { periodRevenue: totalRevenue, growthPct: null };
+    }
+    const { start, end, prevStart, prevEnd } = getPeriodRange(activePeriod);
+    const current = getRevenueForPeriod(start, end);
+    const previous = getRevenueForPeriod(prevStart, prevEnd);
+    const growth = previous === 0 ? null : ((current - previous) / previous) * 100;
+    return { periodRevenue: current, growthPct: growth };
+  }, [activePeriod, invoices]);
+
+  const topCustomerItems = topCustomers.map((c) => ({
+    id: c.customerId,
+    name: c.customerName,
+    subtitle: `${c.invoiceCount} ${t.invoices.toLowerCase()}`,
+    total: c.total,
+  }));
+
+  const topProductItems = topProducts.map((p) => ({
+    id: p.productId,
+    name: p.productName,
+    subtitle: `${p.unitsSold} ${t.unitsSold}`,
+    total: p.total,
+  }));
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -85,10 +188,34 @@ export default function DashboardScreen() {
 
         {/* Revenue Hero Card */}
         <RevenueCard
-          totalRevenue={totalRevenue}
+          totalRevenue={periodRevenue}
           invoiceCount={invoices.length}
           onNewInvoice={() => router.push("/create-invoice")}
+          growthBadge={<GrowthBadge value={growthPct} />}
         />
+
+        {/* Period Filter */}
+        <View style={styles.periodBar}>
+          <PeriodFilterBar activePeriod={activePeriod} onPeriodChange={setActivePeriod} />
+        </View>
+
+        {/* 7-Day Bar Chart */}
+        <View style={styles.chartSection}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground, marginHorizontal: 16, marginBottom: 12, textAlign: isRTL ? "right" : "left" }]}>
+            {t.last7Days}
+          </Text>
+          <DailyBarChart data={last7DaysRevenue} />
+        </View>
+
+        {/* Stats Grid */}
+        <View style={styles.statsSection}>
+          <RevenueStatsGrid
+            todayRevenue={todayRevenue}
+            weekRevenue={weekRevenue}
+            monthRevenue={monthRevenue}
+            averageInvoiceValue={averageInvoiceValue}
+          />
+        </View>
 
         {/* Quick Actions */}
         <View style={styles.quickActions}>
@@ -102,45 +229,49 @@ export default function DashboardScreen() {
             icon={<Ionicons name="people-outline" size={22} color="#34D399" />}
             label={t.customers}
             accentColor="#34D399"
-            onPress={() => {}}
+            onPress={() => router.push("/(tabs)/customers")}
           />
           <QuickActionButton
             icon={<MaterialCommunityIcons name="package-variant-closed" size={22} color="#FBBF24" />}
             label={t.products}
             accentColor="#FBBF24"
-            onPress={() => {}}
+            onPress={() => router.push("/(tabs)/products")}
           />
           <QuickActionButton
-            icon={<Feather name="more-horizontal" size={22} color="#06B6D4" />}
-            label="Plus"
+            icon={<Feather name="file-text" size={22} color="#06B6D4" />}
+            label={t.invoices}
             accentColor="#06B6D4"
-            onPress={() => {}}
+            onPress={() => router.push("/(tabs)/invoices")}
           />
         </View>
 
-        {/* Stats row */}
-        <View style={styles.statsRow}>
-          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: "#7C6FF7" + "30", borderWidth: 1 }]}>
-            <Text style={[styles.miniStatValue, { color: "#7C6FF7" }]}>{customers.length}</Text>
-            <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.customers}</Text>
-          </View>
-          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: "#34D399" + "30", borderWidth: 1 }]}>
-            <Text style={[styles.miniStatValue, { color: "#34D399" }]}>{products.length}</Text>
-            <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.products}</Text>
-          </View>
-          <View style={[styles.miniStat, { backgroundColor: colors.card, borderColor: "#FBBF24" + "30", borderWidth: 1 }]}>
-            <Text style={[styles.miniStatValue, { color: "#FBBF24" }]}>{invoices.length}</Text>
-            <Text style={[styles.miniStatLabel, { color: colors.mutedForeground }]}>{t.invoices}</Text>
-          </View>
+        {/* Top Customers */}
+        <View style={styles.rankSection}>
+          <TopRankingList
+            title={t.topCustomers}
+            items={topCustomerItems}
+            accentColor="#7C6FF7"
+            emptyMessage={t.noTopCustomers}
+          />
         </View>
 
-        {/* Recent Transactions */}
+        {/* Top Products */}
+        <View style={styles.rankSection}>
+          <TopRankingList
+            title={t.topProducts}
+            items={topProductItems}
+            accentColor="#34D399"
+            emptyMessage={t.noTopProducts}
+          />
+        </View>
+
+        {/* Recent Invoices */}
         <View style={styles.section}>
           <View style={[styles.sectionHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{t.recentInvoices}</Text>
             {invoices.length > 0 && (
-              <TouchableOpacity>
-                <Text style={[styles.seeAll, { color: colors.primary }]}>Voir tout</Text>
+              <TouchableOpacity onPress={() => router.push("/(tabs)/invoices")}>
+                <Text style={[styles.seeAll, { color: colors.primary }]}>{t.seeAll}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -155,7 +286,7 @@ export default function DashboardScreen() {
               </View>
               <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{t.noInvoicesYet}</Text>
               <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
-                Créez votre première facture
+                {t.createFirstInvoice}
               </Text>
               <TouchableOpacity
                 style={[styles.emptyBtn, { backgroundColor: colors.primary }]}
@@ -174,7 +305,7 @@ export default function DashboardScreen() {
                   <TouchableOpacity
                     style={[
                       styles.transactionRow,
-                      i < recentInvoices.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.divider },
+                      i < recentInvoices.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
                       { flexDirection: isRTL ? "row-reverse" : "row" },
                     ]}
                     onPress={() => router.push({ pathname: "/invoice-preview", params: { id: invoice.id } })}
@@ -196,7 +327,7 @@ export default function DashboardScreen() {
                         {invoice.total.toFixed(0)} {invoice.currency}
                       </Text>
                       <Text style={[styles.txDate, { color: colors.mutedForeground }]}>
-                        {formatDate(invoice.createdAt)}
+                        {formatDate(invoice.createdAt, t.today)}
                       </Text>
                     </View>
                     <Ionicons name="chevron-forward" size={14} color={colors.mutedForeground} style={{ marginLeft: 4 }} />
@@ -215,7 +346,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
     paddingHorizontal: 16,
-    paddingBottom: 20,
+    paddingBottom: 16,
   },
   headerRow: {
     alignItems: "center",
@@ -240,33 +371,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
   },
+  periodBar: {
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  chartSection: {
+    marginTop: 20,
+    marginBottom: 20,
+  },
+  statsSection: {
+    marginBottom: 24,
+  },
   quickActions: {
     flexDirection: "row",
     marginHorizontal: 16,
-    marginTop: 24,
-    marginBottom: 20,
+    marginBottom: 28,
   },
-  statsRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginHorizontal: 16,
-    marginBottom: 26,
-  },
-  miniStat: {
-    flex: 1,
-    borderRadius: 16,
-    padding: 14,
-    alignItems: "center",
-    gap: 5,
-  },
-  miniStatValue: {
-    fontSize: 24,
-    fontFamily: "Inter_700Bold",
-  },
-  miniStatLabel: {
-    fontSize: 10,
-    fontFamily: "Inter_400Regular",
-    textAlign: "center",
+  rankSection: {
+    marginBottom: 24,
   },
   section: {
     marginHorizontal: 16,

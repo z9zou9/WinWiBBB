@@ -12,9 +12,10 @@ interface RevenueCardProps {
   totalRevenue: number;
   invoiceCount: number;
   onNewInvoice: () => void;
+  growthBadge?: React.ReactNode;
 }
 
-export function RevenueCard({ totalRevenue, invoiceCount, onNewInvoice }: RevenueCardProps) {
+export function RevenueCard({ totalRevenue, invoiceCount, onNewInvoice, growthBadge }: RevenueCardProps) {
   const colors = useColors();
   const { t, isRTL } = useLanguage();
   const { currency } = useSettings();
@@ -53,6 +54,7 @@ export function RevenueCard({ totalRevenue, invoiceCount, onNewInvoice }: Revenu
           <Text style={styles.amountValue} numberOfLines={1} adjustsFontSizeToFit>
             {totalRevenue.toLocaleString("fr-DZ", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} {currency}
           </Text>
+          {growthBadge}
         </View>
 
         {/* BOTTOM ROW */}
