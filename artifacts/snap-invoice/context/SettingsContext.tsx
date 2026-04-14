@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark" | "system";
+export type TabBarStyle = "liquid-gold" | "neumorphic";
 
 interface SettingsContextType {
   currency: string;
@@ -10,6 +11,8 @@ interface SettingsContextType {
   setInvoiceLanguage: (l: "fr" | "en" | "ar") => void;
   themeMode: ThemeMode;
   setThemeMode: (m: ThemeMode) => void;
+  tabBarStyle: TabBarStyle;
+  setTabBarStyle: (s: TabBarStyle) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType>({
@@ -19,25 +22,32 @@ const SettingsContext = createContext<SettingsContextType>({
   setInvoiceLanguage: () => {},
   themeMode: "light",
   setThemeMode: () => {},
+  tabBarStyle: "liquid-gold",
+  setTabBarStyle: () => {},
 });
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState("DA");
   const [invoiceLanguage, setInvoiceLanguageState] = useState<"fr" | "en" | "ar">("fr");
   const [themeMode, setThemeModeState] = useState<ThemeMode>("light");
+  const [tabBarStyle, setTabBarStyleState] = useState<TabBarStyle>("liquid-gold");
 
   useEffect(() => {
     Promise.all([
       AsyncStorage.getItem("@currency"),
       AsyncStorage.getItem("@invoiceLanguage"),
       AsyncStorage.getItem("@themeMode"),
-    ]).then(([cur, lang, theme]) => {
+      AsyncStorage.getItem("@tabBarStyle"),
+    ]).then(([cur, lang, theme, tbar]) => {
       if (cur) setCurrencyState(cur);
       if (lang && (lang === "fr" || lang === "en" || lang === "ar")) {
         setInvoiceLanguageState(lang as "fr" | "en" | "ar");
       }
       if (theme && (theme === "light" || theme === "dark" || theme === "system")) {
         setThemeModeState(theme as ThemeMode);
+      }
+      if (tbar && (tbar === "liquid-gold" || tbar === "neumorphic")) {
+        setTabBarStyleState(tbar as TabBarStyle);
       }
     });
   }, []);
@@ -57,9 +67,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem("@themeMode", m);
   };
 
+  const setTabBarStyle = async (s: TabBarStyle) => {
+    setTabBarStyleState(s);
+    await AsyncStorage.setItem("@tabBarStyle", s);
+  };
+
   return (
     <SettingsContext.Provider
-      value={{ currency, setCurrency, invoiceLanguage, setInvoiceLanguage, themeMode, setThemeMode }}
+      value={{ currency, setCurrency, invoiceLanguage, setInvoiceLanguage, themeMode, setThemeMode, tabBarStyle, setTabBarStyle }}
     >
       {children}
     </SettingsContext.Provider>

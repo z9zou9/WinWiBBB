@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import React from "react";
@@ -17,6 +17,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
+import { useSettings } from "@/context/SettingsContext";
 
 const ICONS: Record<string, { active: React.ComponentProps<typeof Ionicons>["name"]; inactive: React.ComponentProps<typeof Ionicons>["name"] }> = {
   index:     { active: "home",     inactive: "home-outline" },
@@ -26,7 +27,14 @@ const ICONS: Record<string, { active: React.ComponentProps<typeof Ionicons>["nam
   settings:  { active: "settings", inactive: "settings-outline" },
 };
 
-function TabButton({
+const GOLD = "#fbbf24";
+const GOLD_DARK = "#d97706";
+const GOLD_DIM = "rgba(251,191,36,0.22)";
+const NEURO_BG = "#e8eaef";
+const NEURO_SHADOW_DARK = "rgba(163,167,185,0.7)";
+const NEURO_SHADOW_LIGHT = "rgba(255,255,255,0.95)";
+
+function LiquidGoldButton({
   route,
   isFocused,
   onPress,
@@ -37,18 +45,14 @@ function TabButton({
   onPress: () => void;
   onLongPress: () => void;
 }) {
-  const colors = useColors();
   const scale = useSharedValue(1);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   const handlePress = () => {
     scale.value = withSequence(
       withSpring(0.78, { damping: 10, stiffness: 250 }),
-      withSpring(1.08, { damping: 12, stiffness: 180 }),
-      withSpring(1, { damping: 15 })
+      withSpring(1.1,  { damping: 12, stiffness: 180 }),
+      withSpring(1,    { damping: 15 })
     );
     onPress();
   };
@@ -59,20 +63,19 @@ function TabButton({
     return (
       <View style={styles.centerWrapper}>
         <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.centerTouchable}>
-          {/* Outer glass ring */}
-          <Animated.View
-            style={[
-              animStyle,
-              styles.centerOuter,
+          <Animated.View style={[animStyle, styles.goldCenterOuter]}>
+            <View style={[
+              styles.goldCenterBtn,
               {
-                backgroundColor: `rgba(124,111,247,${colors.isDark ? "0.22" : "0.18"})`,
-                borderColor: `rgba(124,111,247,${colors.isDark ? "0.45" : "0.35"})`,
+                backgroundColor: isFocused ? GOLD : "rgba(251,191,36,0.12)",
+                shadowColor: GOLD,
+                shadowOpacity: isFocused ? 0.7 : 0.15,
+                shadowRadius: isFocused ? 18 : 6,
+                shadowOffset: { width: 0, height: 4 },
+                elevation: isFocused ? 14 : 4,
               },
-            ]}
-          >
-            {/* Inner solid button */}
-            <View style={[styles.centerBtn, { backgroundColor: colors.primary }]}>
-              <Ionicons name="receipt" size={22} color="#fff" />
+            ]}>
+              <Ionicons name="receipt" size={22} color={isFocused ? "#1a1508" : GOLD} />
             </View>
           </Animated.View>
         </TouchableOpacity>
@@ -86,12 +89,93 @@ function TabButton({
     <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.tabBtn}>
       <Animated.View style={[animStyle, styles.tabIconWrap]}>
         {isFocused ? (
-          <View style={[styles.activeIndicator, { backgroundColor: colors.primary + "30" }]}>
-            <Ionicons name={icons.active} size={22} color={colors.primary} />
+          <View style={styles.goldActiveIndicator}>
+            <Ionicons name={icons.active} size={21} color={GOLD} />
           </View>
         ) : (
-          <Ionicons name={icons.inactive} size={22} color={colors.mutedForeground} />
+          <Ionicons name={icons.inactive} size={21} color="rgba(255,255,255,0.28)" />
         )}
+      </Animated.View>
+    </TouchableOpacity>
+  );
+}
+
+function NeumorphicButton({
+  route,
+  isFocused,
+  onPress,
+  onLongPress,
+}: {
+  route: { name: string; key: string };
+  isFocused: boolean;
+  onPress: () => void;
+  onLongPress: () => void;
+}) {
+  const colors = useColors();
+  const scale = useSharedValue(1);
+  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  const handlePress = () => {
+    scale.value = withSequence(
+      withSpring(0.82, { damping: 10, stiffness: 250 }),
+      withSpring(1.06, { damping: 12, stiffness: 180 }),
+      withSpring(1,    { damping: 15 })
+    );
+    onPress();
+  };
+
+  const isCenter = route.name === "invoices";
+
+  if (isCenter) {
+    return (
+      <View style={styles.centerWrapper}>
+        <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.centerTouchable}>
+          <Animated.View
+            style={[
+              animStyle,
+              styles.neuroCenterBtn,
+              {
+                backgroundColor: NEURO_BG,
+                shadowColor: isFocused ? colors.primary : NEURO_SHADOW_DARK,
+                shadowOpacity: isFocused ? 0.5 : 0.55,
+                shadowRadius: isFocused ? 16 : 12,
+                shadowOffset: { width: isFocused ? 0 : 5, height: isFocused ? 0 : 5 },
+                elevation: isFocused ? 12 : 6,
+                borderColor: isFocused ? `${colors.primary}44` : "rgba(255,255,255,0.6)",
+              },
+            ]}
+          >
+            <Ionicons name="receipt" size={22} color={isFocused ? colors.primary : "#adb5c4"} />
+          </Animated.View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const icons = ICONS[route.name] ?? { active: "ellipse", inactive: "ellipse-outline" };
+
+  return (
+    <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.tabBtn}>
+      <Animated.View style={[animStyle, styles.tabIconWrap]}>
+        <View
+          style={[
+            styles.neuroIconWrap,
+            {
+              backgroundColor: NEURO_BG,
+              shadowColor: isFocused ? NEURO_SHADOW_DARK : NEURO_SHADOW_DARK,
+              shadowOpacity: isFocused ? 0.45 : 0.4,
+              shadowRadius: isFocused ? 6 : 8,
+              shadowOffset: { width: isFocused ? 2 : 4, height: isFocused ? 2 : 4 },
+              elevation: isFocused ? 1 : 4,
+            },
+          ]}
+        >
+          <Ionicons
+            name={isFocused ? icons.active : icons.inactive}
+            size={20}
+            color={isFocused ? colors.primary : "#adb5c4"}
+          />
+        </View>
       </Animated.View>
     </TouchableOpacity>
   );
@@ -99,43 +183,93 @@ function TabButton({
 
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const colors = useColors();
+  const { tabBarStyle } = useSettings();
   const insets = useSafeAreaInsets();
   const bottomOffset = Math.max(insets.bottom, 16);
 
-  const tabBarContent = (
-    <View style={styles.inner}>
-      {state.routes.map((route, index) => {
-        const isFocused = state.index === index;
-        const onPress = () => {
-          const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-          if (!isFocused && !event.defaultPrevented) navigation.navigate(route.name);
-        };
-        const onLongPress = () => navigation.emit({ type: "tabLongPress", target: route.key });
-        return (
-          <TabButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />
-        );
-      })}
-    </View>
-  );
+  const isGold = tabBarStyle === "liquid-gold";
+  const isNeuro = tabBarStyle === "neumorphic";
 
-  const barBg = colors.isDark ? "rgba(13,15,28,0.75)" : "rgba(255,255,255,0.82)";
-  const barBorder = colors.isDark ? "rgba(124,111,247,0.22)" : "rgba(124,111,247,0.18)";
-  const blurTint = colors.isDark ? "dark" : "light";
+  const routeButtons = state.routes.map((route, index) => {
+    const isFocused = state.index === index;
+    const onPress = () => {
+      const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+      if (!isFocused && !event.defaultPrevented) navigation.navigate(route.name);
+    };
+    const onLongPress = () => navigation.emit({ type: "tabLongPress", target: route.key });
 
-  if (Platform.OS === "web") {
-    return (
-      <View
-        style={[
-          styles.floatingBar,
-          {
+    if (isGold) {
+      return <LiquidGoldButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
+    }
+    return <NeumorphicButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
+  });
+
+  const tabBarContent = <View style={styles.inner}>{routeButtons}</View>;
+
+  // ── LIQUID GOLD ──────────────────────────────────────────────────────────
+  if (isGold) {
+    const goldBarBg   = "rgba(18,14,6,0.93)";
+    const goldBorder  = "rgba(251,191,36,0.55)";
+
+    if (Platform.OS === "web") {
+      return (
+        <View
+          style={[styles.floatingBarBase, {
             bottom: bottomOffset + 8,
+            backgroundColor: goldBarBg,
+            borderColor: goldBorder,
+            borderWidth: 1.2,
+            shadowColor: GOLD,
+            shadowOpacity: 0.3,
+            shadowRadius: 24,
             // @ts-ignore
             backdropFilter: "blur(28px)",
             WebkitBackdropFilter: "blur(28px)",
-            backgroundColor: barBg,
-            borderColor: barBorder,
-          },
-        ]}
+          }]}
+        >
+          {/* Gold shimmer line */}
+          <View style={styles.goldShimmerLine} />
+          {tabBarContent}
+        </View>
+      );
+    }
+
+    return (
+      <View
+        style={[styles.floatingBarBase, {
+          bottom: bottomOffset + 8,
+          borderColor: goldBorder,
+          borderWidth: 1.2,
+          shadowColor: GOLD,
+          shadowOpacity: 0.35,
+          shadowRadius: 24,
+          shadowOffset: { width: 0, height: 8 },
+          elevation: 18,
+        }]}
+      >
+        <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFillObject} />
+        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: goldBarBg, borderRadius: 28 }]} />
+        <View style={styles.goldShimmerLine} />
+        {tabBarContent}
+      </View>
+    );
+  }
+
+  // ── NEUMORPHIC ────────────────────────────────────────────────────────────
+  if (Platform.OS === "web") {
+    return (
+      <View
+        style={[styles.floatingBarBase, {
+          bottom: bottomOffset + 8,
+          backgroundColor: NEURO_BG,
+          borderColor: "rgba(255,255,255,0.7)",
+          borderWidth: 1,
+          shadowColor: NEURO_SHADOW_DARK,
+          shadowOpacity: 0.55,
+          shadowRadius: 24,
+          // @ts-ignore
+          boxShadow: "8px 8px 24px rgba(163,167,185,0.55), -6px -6px 18px rgba(255,255,255,0.9)",
+        }]}
       >
         {tabBarContent}
       </View>
@@ -143,28 +277,32 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   }
 
   return (
-    <View style={[styles.floatingBar, { bottom: bottomOffset + 8, borderColor: barBorder }]}>
-      <BlurView intensity={60} tint={blurTint} style={StyleSheet.absoluteFillObject} />
-      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: barBg, borderRadius: 28 }]} />
+    <View
+      style={[styles.floatingBarBase, {
+        bottom: bottomOffset + 8,
+        backgroundColor: NEURO_BG,
+        borderColor: "rgba(255,255,255,0.65)",
+        borderWidth: 1,
+        shadowColor: NEURO_SHADOW_DARK,
+        shadowOpacity: 0.45,
+        shadowRadius: 20,
+        shadowOffset: { width: 6, height: 6 },
+        elevation: 10,
+      }]}
+    >
       {tabBarContent}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  floatingBar: {
+  floatingBarBase: {
     position: "absolute",
     left: 20,
     right: 20,
     height: 68,
     borderRadius: 28,
     overflow: "hidden",
-    borderWidth: 1,
-    shadowColor: "#7C6FF7",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 24,
-    elevation: 16,
   },
   inner: {
     flex: 1,
@@ -182,10 +320,52 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  activeIndicator: {
+  // Gold style
+  goldActiveIndicator: {
     width: 46,
-    height: 36,
-    borderRadius: 12,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: "rgba(251,191,36,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  goldCenterOuter: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 28,
+  },
+  goldCenterBtn: {
+    width: 54,
+    height: 54,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: "rgba(251,191,36,0.6)",
+  },
+  goldShimmerLine: {
+    position: "absolute",
+    top: 0,
+    left: "15%",
+    right: "15%",
+    height: 1,
+    backgroundColor: "rgba(251,191,36,0.5)",
+    borderRadius: 1,
+  },
+  // Neumorphic style
+  neuroCenterBtn: {
+    width: 54,
+    height: 54,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 28,
+    borderWidth: 1,
+  },
+  neuroIconWrap: {
+    width: 46,
+    height: 34,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -195,27 +375,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   centerTouchable: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  centerOuter: {
-    width: 66,
-    height: 66,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 28,
-    shadowColor: "#7C6FF7",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
-    shadowRadius: 18,
-    elevation: 12,
-  },
-  centerBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
   },

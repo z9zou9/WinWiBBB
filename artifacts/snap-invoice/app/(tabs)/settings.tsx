@@ -17,7 +17,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Language, useLanguage } from "@/context/LanguageContext";
-import { ThemeMode, useSettings } from "@/context/SettingsContext";
+import { TabBarStyle, ThemeMode, useSettings } from "@/context/SettingsContext";
 import { useColors } from "@/hooks/useColors";
 
 interface OptionChipProps {
@@ -92,7 +92,7 @@ function SectionCard({ title, children }: SectionCardProps) {
 export default function SettingsScreen() {
   const colors = useColors();
   const { t, isRTL, language, setLanguage } = useLanguage();
-  const { currency, setCurrency, invoiceLanguage, setInvoiceLanguage, themeMode, setThemeMode } = useSettings();
+  const { currency, setCurrency, invoiceLanguage, setInvoiceLanguage, themeMode, setThemeMode, tabBarStyle, setTabBarStyle } = useSettings();
   const insets = useSafeAreaInsets();
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
@@ -174,6 +174,53 @@ export default function SettingsScreen() {
                   />
                   <Text style={[styles.themeOptionLabel, { color: themeMode === theme.code ? "#fff" : colors.foreground }]}>
                     {theme.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* Tab Bar Style */}
+          <View style={[styles.themeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.themeTitleRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+              <View style={[styles.themeIconBox, { backgroundColor: "#fbbf2420" }]}>
+                <Ionicons name="apps-outline" size={18} color="#fbbf24" />
+              </View>
+              <View style={{ flex: 1, alignItems: isRTL ? "flex-end" : "flex-start" }}>
+                <Text style={[styles.themeTitle, { color: colors.foreground }]}>Style de barre</Text>
+                <Text style={[styles.themeSub, { color: colors.mutedForeground }]}>
+                  {tabBarStyle === "liquid-gold" ? "Or liquide (défaut)" : "Verre neumorphique"}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.themeOptions}>
+              {([
+                { code: "liquid-gold" as const, label: "Or liquide", icon: "star-outline" as const },
+                { code: "neumorphic"  as const, label: "Neumorphique", icon: "layers-outline" as const },
+              ]).map((opt) => (
+                <TouchableOpacity
+                  key={opt.code}
+                  style={[
+                    styles.themeOption,
+                    {
+                      backgroundColor: tabBarStyle === opt.code
+                        ? (opt.code === "liquid-gold" ? "#fbbf24" : colors.primary)
+                        : colors.muted,
+                      borderColor: tabBarStyle === opt.code
+                        ? (opt.code === "liquid-gold" ? "#fbbf24" : colors.primary)
+                        : colors.border,
+                    },
+                  ]}
+                  onPress={() => setTabBarStyle(opt.code)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name={opt.icon}
+                    size={18}
+                    color={tabBarStyle === opt.code ? (opt.code === "liquid-gold" ? "#1a1508" : "#fff") : colors.mutedForeground}
+                  />
+                  <Text style={[styles.themeOptionLabel, { color: tabBarStyle === opt.code ? (opt.code === "liquid-gold" ? "#1a1508" : "#fff") : colors.foreground }]}>
+                    {opt.label}
                   </Text>
                 </TouchableOpacity>
               ))}
