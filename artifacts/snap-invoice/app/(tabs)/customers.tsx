@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomerCard } from "@/components/CustomerCard";
@@ -80,43 +81,57 @@ export default function CustomersScreen() {
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: topPad + 8 }]}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <Text style={[styles.title, { color: colors.foreground }]}>{t.customers}</Text>
+          <View>
+            <Text style={[styles.headerLabel, { color: colors.mutedForeground }]}>
+              {customers.length} {t.totalCustomers}
+            </Text>
+            <Text style={[styles.title, { color: colors.foreground }]}>{t.customers}</Text>
+          </View>
           <TouchableOpacity
             style={[styles.addBtn, { backgroundColor: colors.primary }]}
             onPress={() => setShowAdd(true)}
           >
             <Ionicons name="add" size={20} color="#fff" />
-            <Text style={styles.addBtnText}>{t.addCustomer}</Text>
           </TouchableOpacity>
         </View>
-        <TextInput
-          style={[
-            styles.searchInput,
-            {
-              backgroundColor: colors.muted,
-              color: colors.foreground,
-              borderColor: colors.border,
-              textAlign: isRTL ? "right" : "left",
-            },
-          ]}
-          placeholder={t.search}
-          placeholderTextColor={colors.mutedForeground}
-          value={search}
-          onChangeText={setSearch}
-        />
+        <View style={[styles.searchRow, { backgroundColor: colors.muted, borderColor: colors.border }]}>
+          <Ionicons name="search-outline" size={16} color={colors.mutedForeground} />
+          <TextInput
+            style={[styles.searchInput, { color: colors.foreground, textAlign: isRTL ? "right" : "left" }]}
+            placeholder={t.search}
+            placeholderTextColor={colors.mutedForeground}
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch("")}>
+              <Ionicons name="close-circle" size={16} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.list, { paddingBottom: Platform.OS === "web" ? 100 : 100 }]}
+        contentContainerStyle={[styles.list, { paddingBottom: Platform.OS === "web" ? 120 : 120 }]}
         showsVerticalScrollIndicator={false}
       >
         {filtered.length === 0 ? (
-          <View style={[styles.emptyState]}>
-            <Ionicons name="people-outline" size={48} color={colors.mutedForeground} />
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {customers.length === 0 ? t.noCustomers : t.search}
+          <Animated.View entering={FadeInDown.springify()} style={styles.emptyState}>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.secondary }]}>
+              <Ionicons name="people-outline" size={32} color={colors.primary} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+              {customers.length === 0 ? t.noCustomers : "Aucun résultat"}
             </Text>
-          </View>
+            {customers.length === 0 && (
+              <TouchableOpacity
+                style={[styles.emptyBtn, { backgroundColor: colors.primary }]}
+                onPress={() => setShowAdd(true)}
+              >
+                <Text style={styles.emptyBtnText}>{t.addCustomer}</Text>
+              </TouchableOpacity>
+            )}
+          </Animated.View>
         ) : (
           filtered.map((customer, i) => (
             <CustomerCard
@@ -134,7 +149,11 @@ export default function CustomersScreen() {
         visible={showAdd || editTarget !== null}
         title={editTarget ? t.editCustomer : t.addCustomer}
         fields={fields}
-        initialValues={editTarget ? { name: editTarget.name, phone: editTarget.phone, address: editTarget.address, city: editTarget.city } : {}}
+        initialValues={
+          editTarget
+            ? { name: editTarget.name, phone: editTarget.phone, address: editTarget.address, city: editTarget.city }
+            : {}
+        }
         onSave={handleSave}
         onClose={() => { setShowAdd(false); setEditTarget(null); }}
       />
@@ -152,51 +171,80 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
     paddingHorizontal: 16,
-    paddingBottom: 14,
+    paddingBottom: 16,
     borderBottomWidth: 1,
-    gap: 12,
+    gap: 14,
   },
   headerRow: {
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  headerLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
   },
   title: {
     fontSize: 24,
     fontFamily: "Inter_700Bold",
   },
   addBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#1B2CC1",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  searchRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 24,
-  },
-  addBtnText: {
-    color: "#fff",
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
-  searchInput: {
     borderRadius: 12,
     borderWidth: 1,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 15,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
+    padding: 0,
   },
   list: {
     paddingTop: 16,
-    gap: 0,
   },
   emptyState: {
     alignItems: "center",
-    justifyContent: "center",
     paddingTop: 80,
-    gap: 12,
+    gap: 14,
   },
-  emptyText: {
-    fontSize: 16,
-    fontFamily: "Inter_400Regular",
+  emptyIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontFamily: "Inter_600SemiBold",
+  },
+  emptyBtn: {
+    marginTop: 4,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+  },
+  emptyBtnText: {
+    color: "#fff",
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
   },
 });

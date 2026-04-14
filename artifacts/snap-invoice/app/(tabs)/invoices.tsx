@@ -10,18 +10,21 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DeleteConfirmSheet } from "@/components/DeleteConfirmSheet";
 import { InvoiceCard } from "@/components/InvoiceCard";
 import { useInvoices } from "@/context/InvoicesContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSettings } from "@/context/SettingsContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function InvoicesScreen() {
   const colors = useColors();
   const { t, isRTL } = useLanguage();
   const { invoices, deleteInvoice, totalRevenue } = useInvoices();
+  const { currency } = useSettings();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -46,51 +49,76 @@ export default function InvoicesScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: topPad + 8 }]}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <Text style={[styles.title, { color: colors.foreground }]}>{t.invoices}</Text>
+          <View>
+            <Text style={[styles.headerLabel, { color: colors.mutedForeground }]}>
+              {invoices.length} {t.totalInvoices}
+            </Text>
+            <Text style={[styles.title, { color: colors.foreground }]}>{t.invoices}</Text>
+          </View>
           <TouchableOpacity
             style={[styles.addBtn, { backgroundColor: colors.primary }]}
             onPress={() => router.push("/create-invoice")}
           >
             <Ionicons name="add" size={20} color="#fff" />
-            <Text style={styles.addBtnText}>{t.createInvoice}</Text>
           </TouchableOpacity>
         </View>
-        <TextInput
-          style={[
-            styles.searchInput,
-            {
-              backgroundColor: colors.muted,
-              color: colors.foreground,
-              borderColor: colors.border,
-              textAlign: isRTL ? "right" : "left",
-            },
-          ]}
-          placeholder={t.search}
-          placeholderTextColor={colors.mutedForeground}
-          value={search}
-          onChangeText={setSearch}
-        />
+
+        {/* Revenue summary bar */}
+        {invoices.length > 0 && (
+          <Animated.View
+            entering={FadeInDown.springify()}
+            style={[styles.revenueSummary, { backgroundColor: colors.secondary, borderColor: colors.primary + "30" }]}
+          >
+            <View>
+              <Text style={[styles.revenueSummaryLabel, { color: colors.primary }]}>
+                {t.totalRevenue}
+              </Text>
+              <Text style={[styles.revenueSummaryValue, { color: colors.primary }]}>
+                {totalRevenue.toFixed(0)} {currency}
+              </Text>
+            </View>
+            <Ionicons name="trending-up" size={28} color={colors.primary + "60"} />
+          </Animated.View>
+        )}
+
+        <View style={[styles.searchRow, { backgroundColor: colors.muted, borderColor: colors.border }]}>
+          <Ionicons name="search-outline" size={16} color={colors.mutedForeground} />
+          <TextInput
+            style={[styles.searchInput, { color: colors.foreground, textAlign: isRTL ? "right" : "left" }]}
+            placeholder={t.search}
+            placeholderTextColor={colors.mutedForeground}
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch("")}>
+              <Ionicons name="close-circle" size={16} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.list, { paddingBottom: Platform.OS === "web" ? 100 : 100 }]}
+        contentContainerStyle={[styles.list, { paddingBottom: Platform.OS === "web" ? 120 : 120 }]}
         showsVerticalScrollIndicator={false}
       >
         {filtered.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="receipt-outline" size={48} color={colors.mutedForeground} />
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {invoices.length === 0 ? t.noInvoicesYet : t.search}
+          <Animated.View entering={FadeInDown.springify()} style={styles.emptyState}>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.secondary }]}>
+              <Ionicons name="receipt-outline" size={32} color={colors.primary} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+              {invoices.length === 0 ? t.noInvoicesYet : "Aucun résultat"}
             </Text>
             {invoices.length === 0 && (
               <TouchableOpacity
-                style={[styles.createBtn, { backgroundColor: colors.primary }]}
+                style={[styles.emptyBtn, { backgroundColor: colors.primary }]}
                 onPress={() => router.push("/create-invoice")}
               >
-                <Text style={styles.createBtnText}>{t.createInvoice}</Text>
+                <Text style={styles.emptyBtnText}>{t.createInvoice}</Text>
               </TouchableOpacity>
             )}
-          </View>
+          </Animated.View>
         ) : (
           filtered.map((invoice, i) => (
             <InvoiceCard
@@ -117,7 +145,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
     paddingHorizontal: 16,
-    paddingBottom: 14,
+    paddingBottom: 16,
     borderBottomWidth: 1,
     gap: 12,
   },
@@ -125,51 +153,90 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  headerLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+  },
   title: {
     fontSize: 24,
     fontFamily: "Inter_700Bold",
   },
   addBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#1B2CC1",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  revenueSummary: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 24,
+    justifyContent: "space-between",
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  addBtnText: {
-    color: "#fff",
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
+  revenueSummaryLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginBottom: 2,
   },
-  searchInput: {
+  revenueSummaryValue: {
+    fontSize: 20,
+    fontFamily: "Inter_700Bold",
+  },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
     borderRadius: 12,
     borderWidth: 1,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 15,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
+    padding: 0,
   },
   list: {
     paddingTop: 16,
   },
   emptyState: {
     alignItems: "center",
-    justifyContent: "center",
     paddingTop: 80,
-    gap: 12,
+    gap: 14,
   },
-  emptyText: {
-    fontSize: 16,
-    fontFamily: "Inter_400Regular",
+  emptyIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
   },
-  createBtn: {
+  emptyTitle: {
+    fontSize: 17,
+    fontFamily: "Inter_600SemiBold",
+  },
+  emptyBtn: {
+    marginTop: 4,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 24,
-    marginTop: 4,
   },
-  createBtnText: {
+  emptyBtnText: {
     color: "#fff",
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",

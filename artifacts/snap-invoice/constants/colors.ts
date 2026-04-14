@@ -1,78 +1,95 @@
 const colors = {
   light: {
-    text: "#0f172a",
-    tint: "#1e40af",
+    text: "#0F1629",
+    tint: "#1E3AFF",
 
-    background: "#f8fafc",
-    foreground: "#0f172a",
+    // Core surfaces
+    background: "#F2F4F8",
+    foreground: "#0F1629",
 
-    card: "#ffffff",
-    cardForeground: "#0f172a",
+    // Cards / elevated surfaces
+    card: "#FFFFFF",
+    cardForeground: "#0F1629",
 
-    primary: "#1e40af",
-    primaryForeground: "#ffffff",
+    // Primary — deep navy blue
+    primary: "#1B2CC1",
+    primaryForeground: "#FFFFFF",
 
-    secondary: "#dbeafe",
-    secondaryForeground: "#1e3a8a",
+    // Secondary / accent — bright electric blue
+    secondary: "#EEF1FF",
+    secondaryForeground: "#1B2CC1",
 
-    muted: "#e2e8f0",
-    mutedForeground: "#64748b",
+    // Muted
+    muted: "#F0F2F8",
+    mutedForeground: "#8892A4",
 
-    accent: "#0ea5e9",
-    accentForeground: "#ffffff",
+    // Accent
+    accent: "#2563EB",
+    accentForeground: "#FFFFFF",
 
-    destructive: "#dc2626",
-    destructiveForeground: "#ffffff",
+    // Destructive
+    destructive: "#EF4444",
+    destructiveForeground: "#FFFFFF",
 
-    success: "#16a34a",
-    successForeground: "#ffffff",
+    // Status
+    success: "#10B981",
+    successForeground: "#FFFFFF",
+    warning: "#F59E0B",
+    warningForeground: "#FFFFFF",
 
-    warning: "#d97706",
-    warningForeground: "#ffffff",
+    // Borders / inputs
+    border: "#E8EBF4",
+    input: "#E8EBF4",
 
-    border: "#e2e8f0",
-    input: "#e2e8f0",
+    // Gradient card colors (dark navy)
+    cardGradientStart: "#1B2CC1",
+    cardGradientEnd: "#0D1B8E",
+    cardGradientAccent: "#2563EB",
 
-    surfaceElevated: "#ffffff",
-    divider: "#f1f5f9",
+    // Surfaces
+    surfaceElevated: "#FFFFFF",
+    divider: "#F0F2F8",
   },
 
   dark: {
-    text: "#f1f5f9",
-    tint: "#60a5fa",
+    text: "#F1F5F9",
+    tint: "#60A5FA",
 
-    background: "#0f172a",
-    foreground: "#f1f5f9",
+    background: "#080D24",
+    foreground: "#F1F5F9",
 
-    card: "#1e293b",
-    cardForeground: "#f1f5f9",
+    card: "#111827",
+    cardForeground: "#F1F5F9",
 
-    primary: "#3b82f6",
-    primaryForeground: "#ffffff",
+    primary: "#3B5BFA",
+    primaryForeground: "#FFFFFF",
 
-    secondary: "#1e3a8a",
-    secondaryForeground: "#bfdbfe",
+    secondary: "#1A2461",
+    secondaryForeground: "#93C5FD",
 
-    muted: "#1e293b",
-    mutedForeground: "#94a3b8",
+    muted: "#1E293B",
+    mutedForeground: "#64748B",
 
-    accent: "#0ea5e9",
-    accentForeground: "#ffffff",
+    accent: "#2563EB",
+    accentForeground: "#FFFFFF",
 
-    destructive: "#ef4444",
-    destructiveForeground: "#ffffff",
+    destructive: "#EF4444",
+    destructiveForeground: "#FFFFFF",
 
-    success: "#22c55e",
-    successForeground: "#ffffff",
+    success: "#22C55E",
+    successForeground: "#FFFFFF",
+    warning: "#F59E0B",
+    warningForeground: "#FFFFFF",
 
-    warning: "#f59e0b",
-    warningForeground: "#ffffff",
+    border: "#1E293B",
+    input: "#1E293B",
 
-    border: "#334155",
-    input: "#334155",
+    cardGradientStart: "#1B2CC1",
+    cardGradientEnd: "#0D1B8E",
+    cardGradientAccent: "#2563EB",
 
-    surfaceElevated: "#1e293b",
-    divider: "#1e293b",
+    surfaceElevated: "#111827",
+    divider: "#1E293B",
   },
 
   radius: 16,

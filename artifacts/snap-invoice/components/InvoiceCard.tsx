@@ -16,7 +16,22 @@ interface InvoiceCardProps {
 
 function formatDate(isoDate: string) {
   const d = new Date(isoDate);
-  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+  const now = new Date();
+  const diff = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
+  if (diff === 0) return "Aujourd'hui";
+  if (diff === 1) return "Hier";
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+}
+
+function getInitials(name: string) {
+  return name.split(" ").map((w) => w[0]).join("").substring(0, 2).toUpperCase();
+}
+
+const AVATAR_COLORS = ["#1B2CC1", "#2563EB", "#0D9488", "#7C3AED", "#DC2626", "#D97706"];
+function getAvatarColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
 export function InvoiceCard({ invoice, onPress, onDelete, index = 0 }: InvoiceCardProps) {
@@ -24,31 +39,38 @@ export function InvoiceCard({ invoice, onPress, onDelete, index = 0 }: InvoiceCa
   const { isRTL } = useLanguage();
 
   return (
-    <Animated.View entering={FadeInDown.delay(index * 80).springify()}>
+    <Animated.View entering={FadeInDown.delay(index * 70).springify()}>
       <TouchableOpacity
         style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
         onPress={onPress}
-        activeOpacity={0.7}
+        activeOpacity={0.65}
       >
         <View style={[styles.row, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <View style={[styles.iconBox, { backgroundColor: colors.primary + "18" }]}>
-            <Ionicons name="receipt-outline" size={22} color={colors.primary} />
+          <View style={[styles.avatar, { backgroundColor: getAvatarColor(invoice.customerName) }]}>
+            <Text style={styles.avatarText}>{getInitials(invoice.customerName)}</Text>
           </View>
           <View style={[styles.info, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-            <Text style={[styles.invoiceNumber, { color: colors.primary }]}>{invoice.invoiceNumber}</Text>
             <Text style={[styles.customerName, { color: colors.foreground }]} numberOfLines={1}>
               {invoice.customerName}
             </Text>
-            <Text style={[styles.date, { color: colors.mutedForeground }]}>{formatDate(invoice.createdAt)}</Text>
+            <View style={[styles.badgeRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+              <View style={[styles.badge, { backgroundColor: colors.secondary }]}>
+                <Text style={[styles.badgeText, { color: colors.primary }]}>{invoice.invoiceNumber}</Text>
+              </View>
+              <Text style={[styles.dateText, { color: colors.mutedForeground }]}>
+                {invoice.items.length} article{invoice.items.length > 1 ? "s" : ""}
+              </Text>
+            </View>
           </View>
-          <View style={styles.right}>
+          <View style={{ alignItems: "flex-end", gap: 4 }}>
             <Text style={[styles.amount, { color: colors.foreground }]}>
               {invoice.total.toFixed(0)} {invoice.currency}
             </Text>
-            <Text style={[styles.itemCount, { color: colors.mutedForeground }]}>
-              {invoice.items.length} articles
+            <Text style={[styles.dateText, { color: colors.mutedForeground }]}>
+              {formatDate(invoice.createdAt)}
             </Text>
           </View>
+          <Ionicons name="chevron-forward" size={14} color={colors.mutedForeground} />
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -62,44 +84,56 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 10,
     borderWidth: 1,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   row: {
     alignItems: "center",
     gap: 12,
   },
-  iconBox: {
+  avatar: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
   },
-  info: {
-    flex: 1,
-    gap: 2,
-  },
-  invoiceNumber: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-  },
-  customerName: {
+  avatarText: {
+    color: "#fff",
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  date: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  right: {
-    alignItems: "flex-end",
-    gap: 2,
-  },
-  amount: {
-    fontSize: 16,
     fontFamily: "Inter_700Bold",
   },
-  itemCount: {
+  info: {
+    flex: 1,
+    gap: 4,
+  },
+  customerName: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+  },
+  badgeRow: {
+    alignItems: "center",
+    gap: 8,
+  },
+  badge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  badgeText: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.3,
+  },
+  dateText: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
+  },
+  amount: {
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
   },
 });

@@ -23,51 +23,59 @@ export function ProductCard({ product, onEdit, onDelete, onSelect, selected, ind
   const { currency } = useSettings();
 
   return (
-    <Animated.View entering={FadeInDown.delay(index * 80).springify()}>
+    <Animated.View entering={FadeInDown.delay(index * 70).springify()}>
       <TouchableOpacity
         style={[
           styles.card,
           {
-            backgroundColor: selected ? colors.primary + "12" : colors.card,
+            backgroundColor: selected ? colors.primary + "0E" : colors.card,
             borderColor: selected ? colors.primary : colors.border,
-            borderWidth: selected ? 2 : 1,
+            borderWidth: selected ? 1.5 : 1,
           },
         ]}
         onPress={onSelect}
-        activeOpacity={onSelect ? 0.7 : 1}
+        activeOpacity={onSelect ? 0.65 : 1}
       >
         <View style={[styles.row, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <View style={[styles.imgContainer, { backgroundColor: colors.muted }]}>
+          {/* Image / icon */}
+          <View style={[styles.imgBox, { backgroundColor: selected ? colors.secondary : colors.muted }]}>
             {product.imageUri ? (
               <Image source={{ uri: product.imageUri }} style={styles.img} resizeMode="cover" />
             ) : (
-              <Feather name="package" size={24} color={colors.mutedForeground} />
+              <Feather name="package" size={20} color={selected ? colors.primary : colors.mutedForeground} />
             )}
           </View>
+
+          {/* Info */}
           <View style={[styles.info, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-            <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>{product.name}</Text>
+            <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>
+              {product.name}
+            </Text>
             {product.description ? (
               <Text style={[styles.desc, { color: colors.mutedForeground }]} numberOfLines={1}>
                 {product.description}
               </Text>
             ) : null}
-            <Text style={[styles.price, { color: colors.primary }]}>
-              {product.price.toFixed(2)} {currency}
-            </Text>
-          </View>
-          {!onSelect && (
-            <View style={[styles.actions, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-              <TouchableOpacity onPress={onEdit} style={[styles.actionBtn, { backgroundColor: colors.muted }]}>
-                <Feather name="edit-2" size={16} color={colors.primary} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={onDelete} style={[styles.actionBtn, { backgroundColor: colors.destructive + "18" }]}>
-                <Feather name="trash-2" size={16} color={colors.destructive} />
-              </TouchableOpacity>
+            <View style={[styles.priceTag, { backgroundColor: selected ? colors.primary : colors.secondary }]}>
+              <Text style={[styles.priceText, { color: selected ? "#fff" : colors.primary }]}>
+                {product.price.toFixed(2)} {currency}
+              </Text>
             </View>
-          )}
-          {selected && (
-            <View style={[styles.checkCircle, { backgroundColor: colors.primary }]}>
-              <Feather name="check" size={14} color="#fff" />
+          </View>
+
+          {/* Actions or check */}
+          {onSelect ? (
+            <View style={[styles.checkCircle, { backgroundColor: selected ? colors.primary : colors.muted }]}>
+              <Feather name="check" size={14} color={selected ? "#fff" : colors.mutedForeground} />
+            </View>
+          ) : (
+            <View style={[styles.actionsCol, { alignItems: isRTL ? "flex-start" : "flex-end" }]}>
+              <TouchableOpacity onPress={onEdit} style={[styles.actionBtn, { backgroundColor: colors.secondary }]}>
+                <Feather name="edit-2" size={14} color={colors.primary} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={onDelete} style={[styles.actionBtn, { backgroundColor: colors.destructive + "15" }]}>
+                <Feather name="trash-2" size={14} color={colors.destructive} />
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -82,53 +90,65 @@ const styles = StyleSheet.create({
     padding: 14,
     marginHorizontal: 16,
     marginBottom: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   row: {
     alignItems: "center",
     gap: 12,
   },
-  imgContainer: {
-    width: 52,
-    height: 52,
+  imgBox: {
+    width: 50,
+    height: 50,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
   },
   img: {
-    width: 52,
-    height: 52,
+    width: 50,
+    height: 50,
   },
   info: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   name: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_600SemiBold",
   },
   desc: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
-  price: {
-    fontSize: 15,
+  priceTag: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    marginTop: 2,
+  },
+  priceText: {
+    fontSize: 12,
     fontFamily: "Inter_700Bold",
   },
-  actions: {
+  actionsCol: {
     gap: 8,
   },
   actionBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
   checkCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
