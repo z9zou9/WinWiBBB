@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CustomerCard } from "@/components/CustomerCard";
 import { DeleteConfirmSheet } from "@/components/DeleteConfirmSheet";
 import { FormModal } from "@/components/FormModal";
+import { GlassButton } from "@/components/GlassButton";
 import { Customer, useCustomers } from "@/context/CustomersContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
@@ -87,12 +88,13 @@ export default function CustomersScreen() {
             </Text>
             <Text style={[styles.title, { color: colors.foreground }]}>{t.customers}</Text>
           </View>
-          <TouchableOpacity
-            style={[styles.addBtn, { backgroundColor: colors.primary }]}
+          <GlassButton
+            icon={<Ionicons name="add" size={20} color={colors.primary} />}
             onPress={() => setShowAdd(true)}
-          >
-            <Ionicons name="add" size={20} color="#fff" />
-          </TouchableOpacity>
+            accentColor={colors.primary}
+            size="sm"
+            style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+          />
         </View>
         <View style={[styles.searchRow, { backgroundColor: colors.muted, borderColor: colors.border }]}>
           <Ionicons name="search-outline" size={16} color={colors.mutedForeground} />

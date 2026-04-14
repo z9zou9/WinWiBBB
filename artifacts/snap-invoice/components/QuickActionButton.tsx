@@ -1,13 +1,25 @@
+import { BlurView } from "expo-blur";
+import * as Haptics from "expo-haptics";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, {
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
 
 import { useColors } from "@/hooks/useColors";
+
+function hexToRgb(hex: string): string {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.substring(0, 2), 16);
+  const g = parseInt(clean.substring(2, 4), 16);
+  const b = parseInt(clean.substring(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
 
 interface QuickActionButtonProps {
   icon: React.ReactNode;
@@ -19,53 +31,75 @@ interface QuickActionButtonProps {
 
 export function QuickActionButton({ icon, label, onPress, primary, accentColor }: QuickActionButtonProps) {
   const colors = useColors();
+  const accent = accentColor ?? colors.primary;
+
   const scale = useSharedValue(1);
+  const glow = useSharedValue(0);
 
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
+    shadowOpacity: interpolate(glow.value, [0, 1], [0.2, 0.6]),
   }));
 
   const handlePress = () => {
     scale.value = withSequence(
-      withSpring(0.82, { damping: 10, stiffness: 220 }),
-      withSpring(1.06, { damping: 12, stiffness: 180 }),
-      withSpring(1, { damping: 14 })
+      withSpring(0.86, { damping: 9, stiffness: 300 }),
+      withSpring(1.08, { damping: 12, stiffness: 200 }),
+      withSpring(1,    { damping: 15, stiffness: 150 })
     );
+    glow.value = withSequence(
+      withTiming(1, { duration: 70 }),
+      withTiming(0, { duration: 400 })
+    );
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
     onPress();
   };
 
-  const bgColor = primary
-    ? colors.primary
-    : accentColor
-    ? accentColor + "22"
-    : colors.muted;
+  const bg = primary
+    ? accent
+    : colors.isDark
+    ? `rgba(${hexToRgb(accent)}, 0.18)`
+    : `rgba(${hexToRgb(accent)}, 0.12)`;
 
-  const iconColor = accentColor ?? colors.primary;
+  const borderColor = primary
+    ? "transparent"
+    : `rgba(${hexToRgb(accent)}, ${colors.isDark ? "0.35" : "0.25"})`;
 
   return (
     <TouchableOpacity onPress={handlePress} activeOpacity={1} style={styles.container}>
-      <Animated.View style={animStyle}>
-        <View
-          style={[
-            styles.iconCircle,
-            {
-              backgroundColor: bgColor,
-              shadowColor: primary ? colors.primary : (accentColor ?? colors.primary),
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: primary ? 0.5 : 0.3,
-              shadowRadius: 10,
-              elevation: primary ? 8 : 4,
-              borderWidth: primary ? 0 : 1,
-              borderColor: primary ? "transparent" : colors.border,
-            },
-          ]}
-        >
-          {icon}
-        </View>
-        <Text style={[styles.label, { color: colors.mutedForeground }]} numberOfLines={1}>
-          {label}
-        </Text>
+      <Animated.View
+        style={[
+          animStyle,
+          styles.iconCircle,
+          {
+            shadowColor: accent,
+            shadowOffset: { width: 0, height: 6 },
+            shadowRadius: 14,
+            elevation: primary ? 10 : 5,
+            borderRadius: 20,
+            borderWidth: primary ? 0 : 1,
+            borderColor,
+            overflow: "hidden",
+          },
+        ]}
+      >
+        {/* Glass blur layer (non-primary only) */}
+        {Platform.OS !== "web" && !primary && (
+          <BlurView
+            intensity={colors.isDark ? 40 : 25}
+            tint={colors.isDark ? "dark" : "light"}
+            style={StyleSheet.absoluteFillObject}
+          />
+        )}
+        {/* Color fill */}
+        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: bg }]} />
+        <View style={styles.iconWrap}>{icon}</View>
       </Animated.View>
+      <Text style={[styles.label, { color: colors.mutedForeground }]} numberOfLines={1}>
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 }
@@ -74,14 +108,17 @@ const styles = StyleSheet.create({
   container: {
     alignItems: "center",
     flex: 1,
+    gap: 8,
   },
   iconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
+    width: 58,
+    height: 58,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 8,
+  },
+  iconWrap: {
+    alignItems: "center",
+    justifyContent: "center",
   },
   label: {
     fontSize: 11,

@@ -10,10 +10,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DeleteConfirmSheet } from "@/components/DeleteConfirmSheet";
+import { GlassButton } from "@/components/GlassButton";
 import { InvoiceCard } from "@/components/InvoiceCard";
 import { useInvoices } from "@/context/InvoicesContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -55,12 +57,13 @@ export default function InvoicesScreen() {
             </Text>
             <Text style={[styles.title, { color: colors.foreground }]}>{t.invoices}</Text>
           </View>
-          <TouchableOpacity
-            style={[styles.addBtn, { backgroundColor: colors.primary }]}
+          <GlassButton
+            icon={<Ionicons name="add" size={20} color={colors.primary} />}
             onPress={() => router.push("/create-invoice")}
-          >
-            <Ionicons name="add" size={20} color="#fff" />
-          </TouchableOpacity>
+            accentColor={colors.primary}
+            size="sm"
+            style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+          />
         </View>
 
         {/* Revenue summary bar */}

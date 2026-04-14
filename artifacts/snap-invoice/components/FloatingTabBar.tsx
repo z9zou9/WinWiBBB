@@ -59,14 +59,21 @@ function TabButton({
     return (
       <View style={styles.centerWrapper}>
         <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.centerTouchable}>
+          {/* Outer glass ring */}
           <Animated.View
             style={[
               animStyle,
-              styles.centerBtn,
-              { backgroundColor: colors.primary },
+              styles.centerOuter,
+              {
+                backgroundColor: `rgba(124,111,247,${colors.isDark ? "0.22" : "0.18"})`,
+                borderColor: `rgba(124,111,247,${colors.isDark ? "0.45" : "0.35"})`,
+              },
             ]}
           >
-            <Ionicons name="receipt" size={24} color="#fff" />
+            {/* Inner solid button */}
+            <View style={[styles.centerBtn, { backgroundColor: colors.primary }]}>
+              <Ionicons name="receipt" size={22} color="#fff" />
+            </View>
           </Animated.View>
         </TouchableOpacity>
       </View>
@@ -191,17 +198,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  centerBtn: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
+  centerOuter: {
+    width: 66,
+    height: 66,
+    borderRadius: 22,
+    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 28,
     shadowColor: "#7C6FF7",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.55,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
     elevation: 12,
+  },
+  centerBtn: {
+    width: 50,
+    height: 50,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

@@ -9,9 +9,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GlassButton } from "@/components/GlassButton";
 import { QuickActionButton } from "@/components/QuickActionButton";
 import { RevenueCard } from "@/components/RevenueCard";
 import { useCustomers } from "@/context/CustomersContext";
@@ -71,11 +73,13 @@ export default function DashboardScreen() {
                 SnapInvoice
               </Text>
             </View>
-            <TouchableOpacity
-              style={[styles.notifBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            >
-              <Ionicons name="notifications-outline" size={20} color={colors.foreground} />
-            </TouchableOpacity>
+            <GlassButton
+              icon={<Ionicons name="notifications-outline" size={20} color={colors.primary} />}
+              onPress={() => {}}
+              accentColor={colors.primary}
+              size="sm"
+              style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+            />
           </View>
         </View>
 

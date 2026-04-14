@@ -8,6 +8,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Language, useLanguage } from "@/context/LanguageContext";
@@ -23,21 +29,49 @@ interface OptionChipProps {
 
 function OptionChip({ label, selected, onPress, accentColor }: OptionChipProps) {
   const colors = useColors();
+  const scale = useSharedValue(1);
   const bg = accentColor ?? colors.primary;
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePress = () => {
+    scale.value = withSequence(
+      withSpring(0.88, { damping: 10, stiffness: 280 }),
+      withSpring(1.04, { damping: 12 }),
+      withSpring(1, { damping: 15 })
+    );
+    onPress();
+  };
+
+  const selectedBg = `rgba(${hexChipToRgb(bg)}, ${colors.isDark ? "0.25" : "0.15"})`;
+  const selectedBorder = `rgba(${hexChipToRgb(bg)}, ${colors.isDark ? "0.55" : "0.4"})`;
+
   return (
-    <TouchableOpacity
-      style={[
-        styles.chip,
-        selected
-          ? { backgroundColor: bg, borderColor: bg }
-          : { backgroundColor: colors.muted, borderColor: colors.border },
-      ]}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <Text style={[styles.chipText, { color: selected ? "#fff" : colors.foreground }]}>{label}</Text>
-    </TouchableOpacity>
+    <Animated.View style={animStyle}>
+      <TouchableOpacity
+        style={[
+          styles.chip,
+          selected
+            ? { backgroundColor: selectedBg, borderColor: selectedBorder }
+            : { backgroundColor: colors.muted, borderColor: colors.border },
+        ]}
+        onPress={handlePress}
+        activeOpacity={0.85}
+      >
+        <Text style={[styles.chipText, { color: selected ? bg : colors.foreground }]}>{label}</Text>
+      </TouchableOpacity>
+    </Animated.View>
   );
+}
+
+function hexChipToRgb(hex: string): string {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.substring(0, 2), 16);
+  const g = parseInt(clean.substring(2, 4), 16);
+  const b = parseInt(clean.substring(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
 }
 
 interface SectionCardProps {

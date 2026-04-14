@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DeleteConfirmSheet } from "@/components/DeleteConfirmSheet";
 import { FormModal } from "@/components/FormModal";
+import { GlassButton } from "@/components/GlassButton";
 import { ProductCard } from "@/components/ProductCard";
 import { Product, useProducts } from "@/context/ProductsContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -100,12 +101,13 @@ export default function ProductsScreen() {
             </Text>
             <Text style={[styles.title, { color: colors.foreground }]}>{t.products}</Text>
           </View>
-          <TouchableOpacity
-            style={[styles.addBtn, { backgroundColor: colors.primary }]}
+          <GlassButton
+            icon={<Ionicons name="add" size={20} color={colors.primary} />}
             onPress={() => { setPendingImageUri(undefined); setShowAdd(true); }}
-          >
-            <Ionicons name="add" size={20} color="#fff" />
-          </TouchableOpacity>
+            accentColor={colors.primary}
+            size="sm"
+            style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+          />
         </View>
         <View style={[styles.searchRow, { backgroundColor: colors.muted, borderColor: colors.border }]}>
           <Ionicons name="search-outline" size={16} color={colors.mutedForeground} />

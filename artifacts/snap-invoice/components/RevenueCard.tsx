@@ -1,14 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Animated, {
-  FadeInDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withSpring,
-} from "react-native-reanimated";
+import { StyleSheet, Text, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
+import { GlassButton } from "@/components/GlassButton";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useColors } from "@/hooks/useColors";
@@ -23,25 +18,11 @@ export function RevenueCard({ totalRevenue, invoiceCount, onNewInvoice }: Revenu
   const colors = useColors();
   const { t, isRTL } = useLanguage();
   const { currency } = useSettings();
-  const scale = useSharedValue(1);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
-  const handlePress = () => {
-    scale.value = withSequence(
-      withSpring(0.96, { damping: 14 }),
-      withSpring(1, { damping: 12 })
-    );
-    onNewInvoice();
-  };
-
   const now = new Date();
   const dateStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
 
   return (
-    <Animated.View entering={FadeInDown.delay(60).springify()} style={[styles.wrapper, animStyle]}>
+    <Animated.View entering={FadeInDown.delay(60).springify()} style={styles.wrapper}>
       <View style={styles.card}>
         {/* Background layers */}
         <View style={[StyleSheet.absoluteFillObject, { backgroundColor: "#5B21B6" }]} />
@@ -77,10 +58,13 @@ export function RevenueCard({ totalRevenue, invoiceCount, onNewInvoice }: Revenu
         {/* BOTTOM ROW */}
         <View style={[styles.bottomRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <Text style={styles.dateText}>{dateStr}</Text>
-          <TouchableOpacity style={styles.newInvoiceBtn} onPress={handlePress} activeOpacity={0.8}>
-            <Ionicons name="add" size={14} color="#fff" />
-            <Text style={styles.newInvoiceBtnText}>{t.createInvoice}</Text>
-          </TouchableOpacity>
+          <GlassButton
+            label={t.createInvoice}
+            icon={<Ionicons name="add" size={14} color="rgba(255,255,255,0.9)" />}
+            onPress={onNewInvoice}
+            accentColor="#FFFFFF"
+            size="sm"
+          />
         </View>
       </View>
     </Animated.View>
