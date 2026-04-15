@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "d8f5ddb2-4b6d-46fa-8122-3b1a23104fa6"
+      }
+    },
+    "android": {
+      "package": "com.wassimdev26.workspace"
+    }
+  }
+}
