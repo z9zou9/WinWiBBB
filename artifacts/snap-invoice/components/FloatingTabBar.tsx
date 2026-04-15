@@ -259,8 +259,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   const bottomOffset = Math.max(insets.bottom, 16);
 
   const isGoldTheme = (colors as any).isGold === true;
-  const isGold = isGoldTheme && tabBarStyle === "liquid-gold";
-  const isNeuro = !isGoldTheme || tabBarStyle === "neumorphic";
+  const isLiquidGold = isGoldTheme && tabBarStyle === "liquid-gold";
 
   const routeButtons = state.routes.map((route, index) => {
     const isFocused = state.index === index;
@@ -270,11 +269,11 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
     };
     const onLongPress = () => navigation.emit({ type: "tabLongPress", target: route.key });
 
+    if (isLiquidGold) {
+      return <LiquidGoldButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
+    }
     if (isGoldTheme) {
       return <MidnightGoldButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
-    }
-    if (isGold) {
-      return <LiquidGoldButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
     }
     return <NeumorphicButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
   });
@@ -325,7 +324,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   }
 
   // ── LIQUID GOLD ──────────────────────────────────────────────────────────
-  if (isGold) {
+  if (isLiquidGold) {
     const goldBarBg   = "rgba(18,14,6,0.93)";
     const goldBorder  = "rgba(251,191,36,0.55)";
 
