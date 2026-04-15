@@ -67,8 +67,11 @@ export function QuickActionButton({ icon, label, onPress, primary, accentColor }
     ? "transparent"
     : `rgba(${hexToRgb(accent)}, ${colors.isDark ? "0.35" : "0.25"})`;
 
+  const radius = 20;
+
   return (
     <TouchableOpacity onPress={handlePress} activeOpacity={1} style={styles.container}>
+      {/* Animated wrapper — NO overflow:hidden so icons paint correctly on Android */}
       <Animated.View
         style={[
           animStyle,
@@ -78,23 +81,30 @@ export function QuickActionButton({ icon, label, onPress, primary, accentColor }
             shadowOffset: { width: 0, height: 6 },
             shadowRadius: 14,
             elevation: primary ? 10 : 5,
-            borderRadius: 20,
+            borderRadius: radius,
             borderWidth: primary ? 0 : 1,
             borderColor,
-            overflow: "hidden",
           },
         ]}
       >
-        {/* Glass blur layer (non-primary only) */}
-        {Platform.OS !== "web" && !primary && (
-          <BlurView
-            intensity={colors.isDark ? 40 : 25}
-            tint={colors.isDark ? "dark" : "light"}
-            style={StyleSheet.absoluteFillObject}
-          />
-        )}
-        {/* Color fill */}
-        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: bg }]} />
+        {/* Background/blur — clipped independently so icons are unaffected */}
+        <View
+          style={[
+            StyleSheet.absoluteFillObject,
+            { borderRadius: radius, overflow: "hidden" },
+          ]}
+        >
+          {Platform.OS !== "web" && !primary && (
+            <BlurView
+              intensity={colors.isDark ? 40 : 25}
+              tint={colors.isDark ? "dark" : "light"}
+              style={StyleSheet.absoluteFillObject}
+            />
+          )}
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: bg }]} />
+        </View>
+
+        {/* Icon renders on top, outside the overflow-clipped layer */}
         <View style={styles.iconWrap}>{icon}</View>
       </Animated.View>
       <Text style={[styles.label, { color: colors.mutedForeground }]} numberOfLines={1}>

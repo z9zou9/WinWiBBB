@@ -313,8 +313,11 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
         shadowOffset: { width: 0, height: 8 },
         elevation: 18,
       }]}>
-        <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFillObject} />
-        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: MIDNIGHT_BG, borderRadius: 28 }]} />
+        {/* Background clipped independently — icons paint freely above */}
+        <View style={styles.bgClip}>
+          <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFillObject} />
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: MIDNIGHT_BG }]} />
+        </View>
         <View style={styles.goldShimmerLine} />
         {tabBarContent}
       </View>
@@ -342,7 +345,6 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
             WebkitBackdropFilter: "blur(28px)",
           }]}
         >
-          {/* Gold shimmer line */}
           <View style={styles.goldShimmerLine} />
           {tabBarContent}
         </View>
@@ -362,8 +364,11 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
           elevation: 18,
         }]}
       >
-        <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFillObject} />
-        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: goldBarBg, borderRadius: 28 }]} />
+        {/* Background clipped independently — icons paint freely above */}
+        <View style={styles.bgClip}>
+          <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFillObject} />
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: goldBarBg }]} />
+        </View>
         <View style={styles.goldShimmerLine} />
         {tabBarContent}
       </View>
@@ -416,6 +421,12 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     height: 68,
+    borderRadius: 28,
+    /* NO overflow:hidden here — it clips Ionicons glyphs on Android.
+       BlurView + background are clipped by their own inner wrapper. */
+  },
+  bgClip: {
+    ...StyleSheet.absoluteFillObject,
     borderRadius: 28,
     overflow: "hidden",
   },

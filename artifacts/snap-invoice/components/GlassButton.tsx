@@ -111,6 +111,7 @@ export function GlassButton({
   );
 
   return (
+    /* Animated wrapper — NO overflow:hidden, so icons render correctly on Android */
     <Animated.View
       style={[
         styles.wrapper,
@@ -123,25 +124,29 @@ export function GlassButton({
           alignSelf: fullWidth ? "stretch" : "flex-start",
           borderWidth: 1,
           borderColor: border,
-          overflow: "hidden",
         },
         animStyle,
         style,
       ]}
     >
-      {Platform.OS !== "web" && !solid && (
-        <BlurView
-          intensity={colors.isDark ? 40 : 30}
-          tint={colors.isDark ? "dark" : "light"}
-          style={StyleSheet.absoluteFillObject}
-        />
-      )}
+      {/* Background/blur layer — clipped independently */}
       <View
         style={[
           StyleSheet.absoluteFillObject,
-          { backgroundColor: bg, borderRadius: s.radius },
+          { borderRadius: s.radius, overflow: "hidden" },
         ]}
-      />
+      >
+        {Platform.OS !== "web" && !solid && (
+          <BlurView
+            intensity={colors.isDark ? 40 : 30}
+            tint={colors.isDark ? "dark" : "light"}
+            style={StyleSheet.absoluteFillObject}
+          />
+        )}
+        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: bg }]} />
+      </View>
+
+      {/* Touchable content — icon + label paint above the clipped layer */}
       <TouchableOpacity onPress={handlePress} activeOpacity={1} style={{ borderRadius: s.radius }}>
         {inner}
       </TouchableOpacity>
