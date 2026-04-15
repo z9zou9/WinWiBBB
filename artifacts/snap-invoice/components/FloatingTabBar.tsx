@@ -280,50 +280,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
 
   const tabBarContent = <View style={styles.inner}>{routeButtons}</View>;
 
-  // ── MIDNIGHT GOLD THEME ───────────────────────────────────────────────────
-  if (isGoldTheme) {
-    if (Platform.OS === "web") {
-      return (
-        <View style={[styles.floatingBarBase, {
-          bottom: bottomOffset + 8,
-          backgroundColor: MIDNIGHT_BG,
-          borderColor: "rgba(253,230,138,0.2)",
-          borderWidth: 1,
-          shadowColor: "#6366f1",
-          shadowOpacity: 0.3,
-          shadowRadius: 24,
-          // @ts-ignore
-          backdropFilter: "blur(28px)",
-          WebkitBackdropFilter: "blur(28px)",
-        }]}>
-          <View style={styles.goldShimmerLine} />
-          {tabBarContent}
-        </View>
-      );
-    }
-    return (
-      <View style={[styles.floatingBarBase, {
-        bottom: bottomOffset + 8,
-        borderColor: "rgba(253,230,138,0.2)",
-        borderWidth: 1,
-        shadowColor: "#6366f1",
-        shadowOpacity: 0.35,
-        shadowRadius: 28,
-        shadowOffset: { width: 0, height: 8 },
-        elevation: 18,
-      }]}>
-        {/* Background clipped independently — icons paint freely above */}
-        <View style={styles.bgClip}>
-          <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFillObject} />
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: MIDNIGHT_BG }]} />
-        </View>
-        <View style={styles.goldShimmerLine} />
-        {tabBarContent}
-      </View>
-    );
-  }
-
-  // ── LIQUID GOLD ──────────────────────────────────────────────────────────
+  // ── LIQUID GOLD (midnight-gold theme + liquid-gold style) ────────────────
   if (isLiquidGold) {
     const goldBarBg   = "rgba(18,14,6,0.93)";
     const goldBorder  = "rgba(251,191,36,0.55)";
@@ -367,6 +324,48 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
         <View style={styles.bgClip}>
           <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFillObject} />
           <View style={[StyleSheet.absoluteFillObject, { backgroundColor: goldBarBg }]} />
+        </View>
+        <View style={styles.goldShimmerLine} />
+        {tabBarContent}
+      </View>
+    );
+  }
+
+  // ── MIDNIGHT GOLD THEME (neumorphic style) ──────────────────────────────
+  if (isGoldTheme) {
+    if (Platform.OS === "web") {
+      return (
+        <View style={[styles.floatingBarBase, {
+          bottom: bottomOffset + 8,
+          backgroundColor: MIDNIGHT_BG,
+          borderColor: "rgba(253,230,138,0.2)",
+          borderWidth: 1,
+          shadowColor: "#6366f1",
+          shadowOpacity: 0.3,
+          shadowRadius: 24,
+          // @ts-ignore
+          backdropFilter: "blur(28px)",
+          WebkitBackdropFilter: "blur(28px)",
+        }]}>
+          <View style={styles.goldShimmerLine} />
+          {tabBarContent}
+        </View>
+      );
+    }
+    return (
+      <View style={[styles.floatingBarBase, {
+        bottom: bottomOffset + 8,
+        borderColor: "rgba(253,230,138,0.2)",
+        borderWidth: 1,
+        shadowColor: "#6366f1",
+        shadowOpacity: 0.35,
+        shadowRadius: 28,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: 18,
+      }]}>
+        <View style={styles.bgClip}>
+          <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFillObject} />
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: MIDNIGHT_BG }]} />
         </View>
         <View style={styles.goldShimmerLine} />
         {tabBarContent}
