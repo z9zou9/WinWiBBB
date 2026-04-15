@@ -15,6 +15,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { CategoriesProvider } from "@/context/CategoriesContext";
 import { CustomersProvider } from "@/context/CustomersContext";
 import { InvoicesProvider } from "@/context/InvoicesContext";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -65,11 +66,13 @@ export default function RootLayout() {
               <LanguageProvider>
                 <SettingsProvider>
                   <CustomersProvider>
+                    <CategoriesProvider>
                     <ProductsProvider>
                       <InvoicesProvider>
                         <AppShell />
                       </InvoicesProvider>
                     </ProductsProvider>
+                    </CategoriesProvider>
                   </CustomersProvider>
                 </SettingsProvider>
               </LanguageProvider>

@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, {
@@ -9,6 +9,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
+import { useCategories } from "@/context/CategoriesContext";
 import { Product } from "@/context/ProductsContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -27,6 +28,8 @@ export function ProductCard({ product, onEdit, onDelete, onSelect, selected, ind
   const colors = useColors();
   const { isRTL } = useLanguage();
   const { currency } = useSettings();
+  const { getCategory } = useCategories();
+  const category = product.categoryId ? getCategory(product.categoryId) : undefined;
   const scale = useSharedValue(1);
 
   const animStyle = useAnimatedStyle(() => ({
@@ -74,6 +77,12 @@ export function ProductCard({ product, onEdit, onDelete, onSelect, selected, ind
             <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>
               {product.name}
             </Text>
+            {category && (
+              <View style={[styles.catBadge, { backgroundColor: category.color + "22", flexDirection: isRTL ? "row-reverse" : "row" }]}>
+                <Ionicons name={category.icon as any} size={10} color={category.color} />
+                <Text style={[styles.catBadgeText, { color: category.color }]}>{category.name}</Text>
+              </View>
+            )}
             {product.description ? (
               <Text style={[styles.desc, { color: colors.mutedForeground }]} numberOfLines={1}>
                 {product.description}
@@ -176,5 +185,18 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
+  },
+  catBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+  },
+  catBadgeText: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
   },
 });

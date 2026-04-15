@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import * as ImagePicker from "expo-image-picker";
 import React, { useState } from "react";
 import {
   Platform,
@@ -16,9 +15,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenTransition } from "@/components/ScreenTransition";
 
 import { DeleteConfirmSheet } from "@/components/DeleteConfirmSheet";
-import { FormModal } from "@/components/FormModal";
 import { GlassButton } from "@/components/GlassButton";
+import { ManageCategoriesModal } from "@/components/ManageCategoriesModal";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductFormModal } from "@/components/ProductFormModal";
+import { useCategories } from "@/context/CategoriesContext";
 import { Product, useProducts } from "@/context/ProductsContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
@@ -27,41 +28,27 @@ export default function ProductsScreen() {
   const colors = useColors();
   const { t, isRTL } = useLanguage();
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
+  const { categories } = useCategories();
   const insets = useSafeAreaInsets();
 
   const [search, setSearch] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [editTarget, setEditTarget] = useState<Product | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-  const [pendingImageUri, setPendingImageUri] = useState<string | undefined>();
+  const [showManageCategories, setShowManageCategories] = useState(false);
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 
-  const filtered = products.filter(
-    (p) =>
+  const filtered = products.filter((p) => {
+    const matchesSearch =
       p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.description.toLowerCase().includes(search.toLowerCase())
-  );
+      p.description.toLowerCase().includes(search.toLowerCase());
+    const matchesCategory = !selectedCategoryId || p.categoryId === selectedCategoryId;
+    return matchesSearch && matchesCategory;
+  });
 
-  const fields = [
-    { key: "name", label: t.name, placeholder: t.name },
-    { key: "price", label: t.price, placeholder: "0.00", keyboardType: "numeric" as const },
-    { key: "description", label: t.description, placeholder: t.description, multiline: true },
-  ];
-
-  const handlePickImage = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 0.7,
-      allowsEditing: true,
-      aspect: [1, 1],
-    });
-    if (!result.canceled && result.assets[0]) {
-      setPendingImageUri(result.assets[0].uri);
-    }
-  };
-
-  const handleSave = async (values: Record<string, string>) => {
+  const handleSave = async (values: { name: string; price: string; description: string; imageUri?: string; categoryId?: string }) => {
     if (!values.name?.trim()) return;
     const priceNum = parseFloat(values.price) || 0;
     if (editTarget) {
@@ -69,7 +56,8 @@ export default function ProductsScreen() {
         name: values.name,
         price: priceNum,
         description: values.description || "",
-        imageUri: pendingImageUri !== undefined ? pendingImageUri : editTarget.imageUri,
+        imageUri: values.imageUri !== undefined ? values.imageUri : editTarget.imageUri,
+        categoryId: values.categoryId,
       });
       setEditTarget(null);
     } else {
@@ -77,11 +65,11 @@ export default function ProductsScreen() {
         name: values.name,
         price: priceNum,
         description: values.description || "",
-        imageUri: pendingImageUri,
+        imageUri: values.imageUri,
+        categoryId: values.categoryId,
       });
       setShowAdd(false);
     }
-    setPendingImageUri(undefined);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
@@ -95,6 +83,7 @@ export default function ProductsScreen() {
   return (
     <ScreenTransition>
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: topPad + 8 }]}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <View>
@@ -103,14 +92,78 @@ export default function ProductsScreen() {
             </Text>
             <Text style={[styles.title, { color: colors.foreground }]}>{t.products}</Text>
           </View>
-          <GlassButton
-            icon={<Ionicons name="add" size={20} color={colors.primary} />}
-            onPress={() => { setPendingImageUri(undefined); setShowAdd(true); }}
-            accentColor={colors.primary}
-            size="sm"
-            style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
-          />
+          <View style={[styles.headerActions, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <GlassButton
+              icon={<Ionicons name="grid-outline" size={18} color={colors.primary} />}
+              onPress={() => setShowManageCategories(true)}
+              accentColor={colors.primary}
+              size="sm"
+              style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+            />
+            <GlassButton
+              icon={<Ionicons name="add" size={20} color={colors.primary} />}
+              onPress={() => setShowAdd(true)}
+              accentColor={colors.primary}
+              size="sm"
+              style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+            />
+          </View>
         </View>
+
+        {/* Category filter chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.chipRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+        >
+          {/* All chip */}
+          <TouchableOpacity
+            onPress={() => setSelectedCategoryId(null)}
+            style={[
+              styles.chip,
+              {
+                backgroundColor: !selectedCategoryId ? colors.primary : colors.muted,
+                borderColor: !selectedCategoryId ? colors.primary : colors.border,
+              },
+            ]}
+          >
+            <Text style={[styles.chipText, { color: !selectedCategoryId ? colors.background : colors.mutedForeground }]}>
+              {t.allCategories}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Category chips */}
+          {categories.map((cat) => {
+            const active = selectedCategoryId === cat.id;
+            const count = products.filter((p) => p.categoryId === cat.id).length;
+            return (
+              <TouchableOpacity
+                key={cat.id}
+                onPress={() => setSelectedCategoryId(active ? null : cat.id)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? cat.color + "22" : colors.muted,
+                    borderColor: active ? cat.color : colors.border,
+                    flexDirection: isRTL ? "row-reverse" : "row",
+                  },
+                ]}
+              >
+                <Ionicons name={cat.icon as any} size={12} color={active ? cat.color : colors.mutedForeground} />
+                <Text style={[styles.chipText, { color: active ? cat.color : colors.mutedForeground }]}>
+                  {cat.name}
+                </Text>
+                {count > 0 && (
+                  <View style={[styles.chipCount, { backgroundColor: active ? cat.color : colors.border }]}>
+                    <Text style={[styles.chipCountText, { color: active ? "#fff" : colors.mutedForeground }]}>{count}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Search */}
         <View style={[styles.searchRow, { backgroundColor: colors.muted, borderColor: colors.border }]}>
           <Ionicons name="search-outline" size={16} color={colors.mutedForeground} />
           <TextInput
@@ -155,26 +208,34 @@ export default function ProductsScreen() {
               key={product.id}
               product={product}
               index={i}
-              onEdit={() => { setPendingImageUri(undefined); setEditTarget(product); }}
+              onEdit={() => setEditTarget(product)}
               onDelete={() => setDeleteTarget(product.id)}
             />
           ))
         )}
       </ScrollView>
 
-      <FormModal
+      <ProductFormModal
         visible={showAdd || editTarget !== null}
         title={editTarget ? t.editProduct : t.addProduct}
-        fields={fields}
         initialValues={
           editTarget
-            ? { name: editTarget.name, price: String(editTarget.price), description: editTarget.description }
+            ? {
+                name: editTarget.name,
+                price: String(editTarget.price),
+                description: editTarget.description,
+                imageUri: editTarget.imageUri,
+                categoryId: editTarget.categoryId,
+              }
             : {}
         }
         onSave={handleSave}
-        onClose={() => { setShowAdd(false); setEditTarget(null); setPendingImageUri(undefined); }}
-        imageUri={pendingImageUri !== undefined ? pendingImageUri : editTarget?.imageUri}
-        onPickImage={handlePickImage}
+        onClose={() => { setShowAdd(false); setEditTarget(null); }}
+      />
+
+      <ManageCategoriesModal
+        visible={showManageCategories}
+        onClose={() => setShowManageCategories(false)}
       />
 
       <DeleteConfirmSheet
@@ -193,11 +254,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    gap: 14,
+    gap: 12,
   },
   headerRow: {
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  headerActions: {
+    gap: 8,
   },
   headerLabel: {
     fontSize: 11,
@@ -209,17 +273,34 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily: "Inter_700Bold",
   },
-  addBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+  chipRow: {
+    gap: 8,
+    paddingVertical: 2,
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  chipText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+  },
+  chipCount: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#1B2CC1",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
+    paddingHorizontal: 4,
+  },
+  chipCountText: {
+    fontSize: 10,
+    fontFamily: "Inter_700Bold",
   },
   searchRow: {
     flexDirection: "row",

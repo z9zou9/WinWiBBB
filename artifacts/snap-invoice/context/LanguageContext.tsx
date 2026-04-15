@@ -36,6 +36,14 @@ interface Translations {
   description: string;
   noProducts: string;
   addFirstProduct: string;
+  // Categories
+  categories: string;
+  addCategory: string;
+  editCategory: string;
+  manageCategories: string;
+  allCategories: string;
+  category: string;
+  noCategory: string;
   // Invoice
   createInvoice: string;
   selectCustomer: string;
@@ -115,6 +123,13 @@ const translations: Record<Language, Translations> = {
     description: "الوصف",
     noProducts: "لا توجد منتجات",
     addFirstProduct: "أضف أول منتج",
+    categories: "الفئات",
+    addCategory: "إضافة فئة",
+    editCategory: "تعديل الفئة",
+    manageCategories: "إدارة الفئات",
+    allCategories: "الكل",
+    category: "الفئة",
+    noCategory: "بدون فئة",
     createInvoice: "إنشاء فاتورة",
     selectCustomer: "اختر عميلاً",
     selectProducts: "اختر المنتجات",
@@ -187,6 +202,13 @@ const translations: Record<Language, Translations> = {
     description: "Description",
     noProducts: "Aucun produit",
     addFirstProduct: "Ajouter premier produit",
+    categories: "Catégories",
+    addCategory: "Ajouter catégorie",
+    editCategory: "Modifier catégorie",
+    manageCategories: "Gérer les catégories",
+    allCategories: "Tous",
+    category: "Catégorie",
+    noCategory: "Sans catégorie",
     createInvoice: "Créer facture",
     selectCustomer: "Sélectionner client",
     selectProducts: "Sélectionner produits",
@@ -259,6 +281,13 @@ const translations: Record<Language, Translations> = {
     description: "Description",
     noProducts: "No products",
     addFirstProduct: "Add first product",
+    categories: "Categories",
+    addCategory: "Add category",
+    editCategory: "Edit category",
+    manageCategories: "Manage categories",
+    allCategories: "All",
+    category: "Category",
+    noCategory: "No category",
     createInvoice: "Create Invoice",
     selectCustomer: "Select Customer",
     selectProducts: "Select Products",

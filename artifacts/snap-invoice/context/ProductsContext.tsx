@@ -7,6 +7,7 @@ export interface Product {
   price: number;
   description: string;
   imageUri?: string;
+  categoryId?: string;
   createdAt: string;
 }
 
