@@ -278,7 +278,7 @@ export default function DashboardScreen() {
 
           {recentInvoices.length === 0 ? (
             <Animated.View
-              entering={FadeInDown.springify()}
+              entering={FadeInDown.duration(280)}
               style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <View style={[styles.emptyIcon, { backgroundColor: colors.primary + "22" }]}>
@@ -300,7 +300,7 @@ export default function DashboardScreen() {
               {recentInvoices.map((invoice, i) => (
                 <Animated.View
                   key={invoice.id}
-                  entering={FadeInRight.delay(i * 60).springify()}
+                  entering={FadeInRight.delay(i * 40).duration(220)}
                 >
                   <TouchableOpacity
                     style={[

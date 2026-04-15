@@ -131,7 +131,7 @@ export default function ProductsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {filtered.length === 0 ? (
-          <Animated.View entering={FadeInDown.springify()} style={styles.emptyState}>
+          <Animated.View entering={FadeInDown.duration(280)} style={styles.emptyState}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.secondary }]}>
               <Ionicons name="cube-outline" size={32} color={colors.primary} />
             </View>

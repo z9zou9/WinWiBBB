@@ -68,8 +68,7 @@ export default function InvoicesScreen() {
 
         {/* Revenue summary bar */}
         {invoices.length > 0 && (
-          <Animated.View
-            entering={FadeInDown.springify()}
+          <View
             style={[styles.revenueSummary, { backgroundColor: colors.secondary, borderColor: colors.primary + "30" }]}
           >
             <View>
@@ -81,7 +80,7 @@ export default function InvoicesScreen() {
               </Text>
             </View>
             <Ionicons name="trending-up" size={28} color={colors.primary + "60"} />
-          </Animated.View>
+          </View>
         )}
 
         <View style={[styles.searchRow, { backgroundColor: colors.muted, borderColor: colors.border }]}>
@@ -106,7 +105,7 @@ export default function InvoicesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {filtered.length === 0 ? (
-          <Animated.View entering={FadeInDown.springify()} style={styles.emptyState}>
+          <Animated.View entering={FadeInDown.duration(280)} style={styles.emptyState}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.secondary }]}>
               <Ionicons name="receipt-outline" size={32} color={colors.primary} />
             </View>

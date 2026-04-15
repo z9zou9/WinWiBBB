@@ -9,6 +9,8 @@ export default function TabLayout() {
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        lazy: false,
+        unmountOnBlur: false,
       }}
     >
       <Tabs.Screen name="index" />
