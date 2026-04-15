@@ -112,10 +112,11 @@ export default function SettingsScreen() {
 
   const currencies = ["DA", "EUR", "USD", "MAD", "TND"];
 
-  const themes: { code: ThemeMode; label: string; icon: React.ComponentProps<typeof Ionicons>["name"] }[] = [
-    { code: "light", label: "Clair", icon: "sunny-outline" },
-    { code: "dark", label: "Sombre", icon: "moon-outline" },
-    { code: "system", label: "Système", icon: "phone-portrait-outline" },
+  const themes: { code: ThemeMode; label: string; icon: React.ComponentProps<typeof Ionicons>["name"]; accent?: string }[] = [
+    { code: "light",        label: "Clair",       icon: "sunny-outline" },
+    { code: "dark",         label: "Sombre",      icon: "moon-outline" },
+    { code: "system",       label: "Système",     icon: "phone-portrait-outline" },
+    { code: "midnight-gold", label: "Or Minuit",  icon: "star-outline", accent: "#fde68a" },
   ];
 
   return (
@@ -149,34 +150,29 @@ export default function SettingsScreen() {
               <View style={{ flex: 1, alignItems: isRTL ? "flex-end" : "flex-start" }}>
                 <Text style={[styles.themeTitle, { color: colors.foreground }]}>Apparence</Text>
                 <Text style={[styles.themeSub, { color: colors.mutedForeground }]}>
-                  Mode actuel : {themes.find((t) => t.code === themeMode)?.label}
+                  {themeMode === "midnight-gold" ? "✦ Or Minuit (actif)" : `Mode actuel : ${themes.find((t) => t.code === themeMode)?.label}`}
                 </Text>
               </View>
             </View>
             <View style={styles.themeOptions}>
-              {themes.map((theme) => (
-                <TouchableOpacity
-                  key={theme.code}
-                  style={[
-                    styles.themeOption,
-                    {
-                      backgroundColor: themeMode === theme.code ? colors.primary : colors.muted,
-                      borderColor: themeMode === theme.code ? colors.primary : colors.border,
-                    },
-                  ]}
-                  onPress={() => setThemeMode(theme.code)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name={theme.icon}
-                    size={18}
-                    color={themeMode === theme.code ? "#fff" : colors.mutedForeground}
-                  />
-                  <Text style={[styles.themeOptionLabel, { color: themeMode === theme.code ? "#fff" : colors.foreground }]}>
-                    {theme.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+              {themes.map((theme) => {
+                const isActive = themeMode === theme.code;
+                const bg = isActive ? (theme.accent ?? colors.primary) : colors.muted;
+                const border = isActive ? (theme.accent ?? colors.primary) : colors.border;
+                const textColor = isActive ? (theme.code === "midnight-gold" ? "#05060f" : "#fff") : colors.foreground;
+                const iconColor = isActive ? (theme.code === "midnight-gold" ? "#05060f" : "#fff") : colors.mutedForeground;
+                return (
+                  <TouchableOpacity
+                    key={theme.code}
+                    style={[styles.themeOption, { backgroundColor: bg, borderColor: border }]}
+                    onPress={() => setThemeMode(theme.code)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name={theme.icon} size={18} color={iconColor} />
+                    <Text style={[styles.themeOptionLabel, { color: textColor }]}>{theme.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </View>
 
@@ -369,10 +365,12 @@ const styles = StyleSheet.create({
   },
   themeOptions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   themeOption: {
-    flex: 1,
+    flexBasis: "22%",
+    flexGrow: 1,
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",

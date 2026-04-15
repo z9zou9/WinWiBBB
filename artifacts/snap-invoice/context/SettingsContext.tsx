@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type ThemeMode = "light" | "dark" | "system";
+export type ThemeMode = "light" | "dark" | "system" | "midnight-gold";
 export type TabBarStyle = "liquid-gold" | "neumorphic";
 
 interface SettingsContextType {
@@ -20,7 +20,7 @@ const SettingsContext = createContext<SettingsContextType>({
   setCurrency: () => {},
   invoiceLanguage: "fr",
   setInvoiceLanguage: () => {},
-  themeMode: "light",
+  themeMode: "midnight-gold",
   setThemeMode: () => {},
   tabBarStyle: "neumorphic",
   setTabBarStyle: () => {},
@@ -29,7 +29,7 @@ const SettingsContext = createContext<SettingsContextType>({
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState("DA");
   const [invoiceLanguage, setInvoiceLanguageState] = useState<"fr" | "en" | "ar">("fr");
-  const [themeMode, setThemeModeState] = useState<ThemeMode>("light");
+  const [themeMode, setThemeModeState] = useState<ThemeMode>("midnight-gold");
   const [tabBarStyle, setTabBarStyleState] = useState<TabBarStyle>("neumorphic");
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       if (lang && (lang === "fr" || lang === "en" || lang === "ar")) {
         setInvoiceLanguageState(lang as "fr" | "en" | "ar");
       }
-      if (theme && (theme === "light" || theme === "dark" || theme === "system")) {
+      if (theme && (theme === "light" || theme === "dark" || theme === "system" || theme === "midnight-gold")) {
         setThemeModeState(theme as ThemeMode);
       }
       if (tbar && (tbar === "liquid-gold" || tbar === "neumorphic")) {

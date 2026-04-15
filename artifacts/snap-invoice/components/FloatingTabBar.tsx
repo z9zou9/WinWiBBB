@@ -19,6 +19,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { useSettings } from "@/context/SettingsContext";
 
+const MIDNIGHT_GOLD = "#fde68a";
+const MIDNIGHT_GOLD_DIM = "rgba(253,230,138,0.3)";
+const MIDNIGHT_BG = "rgba(8,10,24,0.93)";
+
 const ICONS: Record<string, { active: React.ComponentProps<typeof Ionicons>["name"]; inactive: React.ComponentProps<typeof Ionicons>["name"] }> = {
   index:     { active: "home",     inactive: "home-outline" },
   customers: { active: "people",   inactive: "people-outline" },
@@ -181,14 +185,82 @@ function NeumorphicButton({
   );
 }
 
+function MidnightGoldButton({
+  route,
+  isFocused,
+  onPress,
+  onLongPress,
+}: {
+  route: { name: string; key: string };
+  isFocused: boolean;
+  onPress: () => void;
+  onLongPress: () => void;
+}) {
+  const scale = useSharedValue(1);
+  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  const handlePress = () => {
+    scale.value = withSequence(
+      withSpring(0.78, { damping: 10, stiffness: 250 }),
+      withSpring(1.1,  { damping: 12, stiffness: 180 }),
+      withSpring(1,    { damping: 15 })
+    );
+    onPress();
+  };
+
+  const isCenter = route.name === "invoices";
+
+  if (isCenter) {
+    return (
+      <View style={styles.centerWrapper}>
+        <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.centerTouchable}>
+          <Animated.View style={[animStyle, styles.goldCenterOuter]}>
+            <View style={[
+              styles.goldCenterBtn,
+              {
+                backgroundColor: isFocused ? MIDNIGHT_GOLD : "rgba(253,230,138,0.1)",
+                borderColor: "rgba(253,230,138,0.5)",
+                shadowColor: MIDNIGHT_GOLD,
+                shadowOpacity: isFocused ? 0.6 : 0.1,
+                shadowRadius: isFocused ? 18 : 4,
+                shadowOffset: { width: 0, height: 4 },
+                elevation: isFocused ? 14 : 3,
+              },
+            ]}>
+              <Ionicons name="receipt" size={22} color={isFocused ? "#05060f" : MIDNIGHT_GOLD} />
+            </View>
+          </Animated.View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const icons = ICONS[route.name] ?? { active: "ellipse", inactive: "ellipse-outline" };
+
+  return (
+    <TouchableOpacity onPress={handlePress} onLongPress={onLongPress} activeOpacity={1} style={styles.tabBtn}>
+      <Animated.View style={[animStyle, styles.tabIconWrap]}>
+        {isFocused ? (
+          <View style={[styles.goldActiveIndicator, { backgroundColor: "rgba(253,230,138,0.12)" }]}>
+            <Ionicons name={icons.active} size={21} color={MIDNIGHT_GOLD} />
+          </View>
+        ) : (
+          <Ionicons name={icons.inactive} size={21} color="rgba(200,210,255,0.3)" />
+        )}
+      </Animated.View>
+    </TouchableOpacity>
+  );
+}
+
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const colors = useColors();
   const { tabBarStyle } = useSettings();
   const insets = useSafeAreaInsets();
   const bottomOffset = Math.max(insets.bottom, 16);
 
-  const isGold = tabBarStyle === "liquid-gold";
-  const isNeuro = tabBarStyle === "neumorphic";
+  const isGoldTheme = (colors as any).isGold === true;
+  const isGold = !isGoldTheme && tabBarStyle === "liquid-gold";
+  const isNeuro = !isGoldTheme && tabBarStyle === "neumorphic";
 
   const routeButtons = state.routes.map((route, index) => {
     const isFocused = state.index === index;
@@ -198,6 +270,9 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
     };
     const onLongPress = () => navigation.emit({ type: "tabLongPress", target: route.key });
 
+    if (isGoldTheme) {
+      return <MidnightGoldButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
+    }
     if (isGold) {
       return <LiquidGoldButton key={route.key} route={route} isFocused={isFocused} onPress={onPress} onLongPress={onLongPress} />;
     }
@@ -205,6 +280,46 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   });
 
   const tabBarContent = <View style={styles.inner}>{routeButtons}</View>;
+
+  // ── MIDNIGHT GOLD THEME ───────────────────────────────────────────────────
+  if (isGoldTheme) {
+    if (Platform.OS === "web") {
+      return (
+        <View style={[styles.floatingBarBase, {
+          bottom: bottomOffset + 8,
+          backgroundColor: MIDNIGHT_BG,
+          borderColor: "rgba(253,230,138,0.2)",
+          borderWidth: 1,
+          shadowColor: "#6366f1",
+          shadowOpacity: 0.3,
+          shadowRadius: 24,
+          // @ts-ignore
+          backdropFilter: "blur(28px)",
+          WebkitBackdropFilter: "blur(28px)",
+        }]}>
+          <View style={styles.goldShimmerLine} />
+          {tabBarContent}
+        </View>
+      );
+    }
+    return (
+      <View style={[styles.floatingBarBase, {
+        bottom: bottomOffset + 8,
+        borderColor: "rgba(253,230,138,0.2)",
+        borderWidth: 1,
+        shadowColor: "#6366f1",
+        shadowOpacity: 0.35,
+        shadowRadius: 28,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: 18,
+      }]}>
+        <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFillObject} />
+        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: MIDNIGHT_BG, borderRadius: 28 }]} />
+        <View style={styles.goldShimmerLine} />
+        {tabBarContent}
+      </View>
+    );
+  }
 
   // ── LIQUID GOLD ──────────────────────────────────────────────────────────
   if (isGold) {

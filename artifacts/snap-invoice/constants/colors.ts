@@ -2,49 +2,29 @@ const colors = {
   light: {
     text: "#1A1D2E",
     tint: "#7C6FF7",
-
-    // Cool light background — not pure white
     background: "#F4F5FB",
     foreground: "#1A1D2E",
-
     card: "#FFFFFF",
     cardForeground: "#1A1D2E",
-
-    // Primary — rich violet
     primary: "#7C6FF7",
     primaryForeground: "#FFFFFF",
-
-    // Secondary — light violet tint
     secondary: "#EEF0FF",
     secondaryForeground: "#5B52D6",
-
-    // Muted
     muted: "#F0F1F8",
     mutedForeground: "#7B829C",
-
-    // Accent — emerald
     accent: "#10B981",
     accentForeground: "#FFFFFF",
-
-    // Destructive
     destructive: "#F43F5E",
     destructiveForeground: "#FFFFFF",
-
-    // Status
     success: "#10B981",
     successForeground: "#FFFFFF",
     warning: "#F59E0B",
     warningForeground: "#FFFFFF",
-
-    // Borders
     border: "#E4E6F0",
     input: "#F0F1F8",
-
-    // Hero card gradient layers
     cardGradientStart: "#6D28D9",
     cardGradientEnd: "#4C1D95",
     cardGradientAccent: "#7C6FF7",
-
     surfaceElevated: "#FFFFFF",
     divider: "#E8EAF2",
   },
@@ -52,42 +32,62 @@ const colors = {
   dark: {
     text: "#F1F5F9",
     tint: "#A78BFA",
-
     background: "#0C0E1A",
     foreground: "#F1F5F9",
-
     card: "#151928",
     cardForeground: "#F1F5F9",
-
     primary: "#7C6FF7",
     primaryForeground: "#FFFFFF",
-
     secondary: "#1E2340",
     secondaryForeground: "#A78BFA",
-
     muted: "#1A1E30",
     mutedForeground: "#6B7A99",
-
     accent: "#34D399",
     accentForeground: "#000000",
-
     destructive: "#F43F5E",
     destructiveForeground: "#FFFFFF",
-
     success: "#10B981",
     successForeground: "#000000",
     warning: "#FBBF24",
     warningForeground: "#000000",
-
     border: "#1E2540",
     input: "#1A1E30",
-
     cardGradientStart: "#6D28D9",
     cardGradientEnd: "#4C1D95",
     cardGradientAccent: "#7C6FF7",
-
     surfaceElevated: "#1C2138",
     divider: "#1E2540",
+  },
+
+  // ── Or Minuit — Midnight Gold ──────────────────────────────────────────
+  midnightGold: {
+    text: "#e0e7ff",
+    tint: "#fde68a",
+    background: "#05060f",
+    foreground: "#e0e7ff",
+    card: "#0c0e1e",
+    cardForeground: "#e0e7ff",
+    primary: "#fde68a",
+    primaryForeground: "#05060f",
+    secondary: "#111428",
+    secondaryForeground: "rgba(253,230,138,0.75)",
+    muted: "#111428",
+    mutedForeground: "#8892b0",
+    accent: "#34D399",
+    accentForeground: "#000000",
+    destructive: "#f87171",
+    destructiveForeground: "#fff",
+    success: "#34D399",
+    successForeground: "#000000",
+    warning: "#fde68a",
+    warningForeground: "#05060f",
+    border: "rgba(253,230,138,0.15)",
+    input: "#0c0e1e",
+    cardGradientStart: "#12153a",
+    cardGradientEnd: "#0c0e28",
+    cardGradientAccent: "#fde68a",
+    surfaceElevated: "#111428",
+    divider: "rgba(253,230,138,0.09)",
   },
 
   radius: 16,

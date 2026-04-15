@@ -22,17 +22,25 @@ export function RevenueCard({ totalRevenue, invoiceCount, onNewInvoice, growthBa
   const now = new Date();
   const dateStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
 
+  const isGold = (colors as any).isGold === true;
+  const glowColor1 = isGold ? "rgba(253,230,138,0.14)" : "rgba(167,139,250,0.22)";
+  const glowColor2 = isGold ? "rgba(99,102,241,0.12)"  : "rgba(52,211,153,0.12)";
+  const glowColor3 = isGold ? "rgba(253,230,138,0.08)" : "rgba(251,191,36,0.08)";
+
   return (
-    <Animated.View entering={FadeInDown.delay(60).springify()} style={styles.wrapper}>
+    <Animated.View
+      entering={FadeInDown.delay(60).springify()}
+      style={[styles.wrapper, { shadowColor: colors.cardGradientAccent }]}
+    >
       <View style={styles.card}>
-        {/* Background layers */}
-        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: "#5B21B6" }]} />
-        <View style={[styles.bgRight, { backgroundColor: "#7C6FF7" }]} />
+        {/* Background layers — driven by theme palette */}
+        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: colors.cardGradientStart }]} />
+        <View style={[styles.bgRight, { backgroundColor: colors.cardGradientEnd }]} />
 
         {/* Decorative glows */}
-        <View style={styles.glow1} />
-        <View style={styles.glow2} />
-        <View style={styles.glow3} />
+        <View style={[styles.glow1, { backgroundColor: glowColor1 }]} />
+        <View style={[styles.glow2, { backgroundColor: glowColor2 }]} />
+        <View style={[styles.glow3, { backgroundColor: glowColor3 }]} />
 
         {/* TOP ROW — fixed layout, no RTL flip to avoid clipping */}
         <View style={styles.topRow}>
@@ -77,7 +85,6 @@ const styles = StyleSheet.create({
   wrapper: {
     marginHorizontal: 16,
     borderRadius: 24,
-    shadowColor: "#7C6FF7",
     shadowOffset: { width: 0, height: 14 },
     shadowOpacity: 0.35,
     shadowRadius: 24,
@@ -106,7 +113,6 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     top: -60,
     right: -40,
-    backgroundColor: "rgba(167,139,250,0.22)",
   },
   glow2: {
     position: "absolute",
@@ -115,7 +121,6 @@ const styles = StyleSheet.create({
     borderRadius: 70,
     bottom: -30,
     right: 40,
-    backgroundColor: "rgba(52,211,153,0.12)",
   },
   glow3: {
     position: "absolute",
@@ -124,7 +129,6 @@ const styles = StyleSheet.create({
     borderRadius: 45,
     bottom: 20,
     left: -15,
-    backgroundColor: "rgba(251,191,36,0.08)",
   },
 
   topRow: {
