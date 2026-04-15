@@ -136,7 +136,7 @@ export default function SettingsScreen() {
             <Ionicons name="receipt-outline" size={32} color="#fff" />
           </View>
           <View>
-            <Text style={styles.appName}>SnapInvoice</Text>
+            <Text style={styles.appName}>ShadowClan</Text>
             <Text style={styles.appVersion}>Version 1.0.0</Text>
           </View>
         </View>

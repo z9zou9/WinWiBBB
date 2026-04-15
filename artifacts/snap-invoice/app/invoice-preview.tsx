@@ -171,7 +171,7 @@ export default function InvoicePreviewScreen() {
           </View>
           <View style={[styles.receipt, { backgroundColor: "#FEFDF8" }]}>
             {/* Header */}
-            <Text style={styles.receiptTitle}>★  SnapInvoice  ★</Text>
+            <Text style={styles.receiptTitle}>★  ShadowClan  ★</Text>
             <Text style={styles.receiptSep}>{SEP}</Text>
             <Text style={styles.receiptLine}>{`Date        : ${formatDate(invoice.createdAt)}`}</Text>
             <Text style={styles.receiptLine}>{`Facture N°  : ${invoice.invoiceNumber}`}</Text>

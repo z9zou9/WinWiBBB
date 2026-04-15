@@ -175,7 +175,7 @@ export default function DashboardScreen() {
                 {t.dashboard}
               </Text>
               <Text style={[styles.greetingValue, { color: colors.foreground }]}>
-                SnapInvoice
+                ShadowClan
               </Text>
             </View>
             <GlassButton

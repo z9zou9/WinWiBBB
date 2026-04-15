@@ -52,7 +52,7 @@ export function RevenueCard({ totalRevenue, invoiceCount, onNewInvoice, growthBa
           {/* Brand — right side */}
           <View style={styles.brandBadge}>
             <Ionicons name="receipt-outline" size={14} color="rgba(255,255,255,0.85)" />
-            <Text style={styles.brandText}>SnapInvoice</Text>
+            <Text style={styles.brandText}>ShadowClan</Text>
           </View>
         </View>
 

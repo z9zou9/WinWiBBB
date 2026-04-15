@@ -14,7 +14,7 @@ export function formatInvoiceText(invoice: Invoice): string {
   const separator = "----------------------------------------";
   const lines: string[] = [];
 
-  lines.push("        *** SnapInvoice ***");
+  lines.push("        *** ShadowClan ***");
   lines.push(separator);
   lines.push(`Date        : ${formatDate(invoice.createdAt)}`);
   lines.push(`Facture N°  : ${invoice.invoiceNumber}`);
