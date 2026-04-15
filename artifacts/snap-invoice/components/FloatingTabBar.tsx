@@ -259,8 +259,8 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   const bottomOffset = Math.max(insets.bottom, 16);
 
   const isGoldTheme = (colors as any).isGold === true;
-  const isGold = !isGoldTheme && tabBarStyle === "liquid-gold";
-  const isNeuro = !isGoldTheme && tabBarStyle === "neumorphic";
+  const isGold = isGoldTheme && tabBarStyle === "liquid-gold";
+  const isNeuro = !isGoldTheme || tabBarStyle === "neumorphic";
 
   const routeButtons = state.routes.map((route, index) => {
     const isFocused = state.index === index;

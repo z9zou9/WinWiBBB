@@ -178,7 +178,8 @@ export default function SettingsScreen() {
             </View>
           </View>
 
-          {/* Tab Bar Style */}
+          {/* Tab Bar Style — only visible in midnight-gold theme */}
+          {themeMode === "midnight-gold" && (
           <View style={[styles.themeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={[styles.themeTitleRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
               <View style={[styles.themeIconBox, { backgroundColor: "#fbbf2420" }]}>
@@ -224,6 +225,7 @@ export default function SettingsScreen() {
               ))}
             </View>
           </View>
+          )}
 
           <SectionCard title={t.language.toUpperCase()}>
             <View style={styles.chipRow}>
