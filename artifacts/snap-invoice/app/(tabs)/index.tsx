@@ -14,6 +14,7 @@ import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GlassButton } from "@/components/GlassButton";
+import { ScreenTransition } from "@/components/ScreenTransition";
 import { DailyBarChart } from "@/components/DailyBarChart";
 import { Period, PeriodFilterBar } from "@/components/PeriodFilterBar";
 import { QuickActionButton } from "@/components/QuickActionButton";
@@ -160,6 +161,7 @@ export default function DashboardScreen() {
   }));
 
   return (
+    <ScreenTransition>
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -339,6 +341,7 @@ export default function DashboardScreen() {
         </View>
       </ScrollView>
     </View>
+    </ScreenTransition>
   );
 }
 

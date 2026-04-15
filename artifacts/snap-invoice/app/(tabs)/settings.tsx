@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { ScreenTransition } from "@/components/ScreenTransition";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -120,6 +121,7 @@ export default function SettingsScreen() {
   ];
 
   return (
+    <ScreenTransition>
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: topPad + 8 }]}>
         <Text style={[styles.title, { color: colors.foreground, textAlign: isRTL ? "right" : "left" }]}>
@@ -289,6 +291,7 @@ export default function SettingsScreen() {
         </View>
       </ScrollView>
     </View>
+    </ScreenTransition>
   );
 }
 

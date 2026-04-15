@@ -13,6 +13,7 @@ import {
 
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScreenTransition } from "@/components/ScreenTransition";
 
 import { DeleteConfirmSheet } from "@/components/DeleteConfirmSheet";
 import { GlassButton } from "@/components/GlassButton";
@@ -48,6 +49,7 @@ export default function InvoicesScreen() {
   };
 
   return (
+    <ScreenTransition>
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: topPad + 8 }]}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
@@ -140,6 +142,7 @@ export default function InvoicesScreen() {
         onCancel={() => setDeleteTarget(null)}
       />
     </View>
+    </ScreenTransition>
   );
 }
 

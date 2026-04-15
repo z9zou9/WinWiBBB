@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScreenTransition } from "@/components/ScreenTransition";
 
 import { CustomerCard } from "@/components/CustomerCard";
 import { DeleteConfirmSheet } from "@/components/DeleteConfirmSheet";
@@ -78,6 +79,7 @@ export default function CustomersScreen() {
   };
 
   return (
+    <ScreenTransition>
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: topPad + 8 }]}>
@@ -166,6 +168,7 @@ export default function CustomersScreen() {
         onCancel={() => setDeleteTarget(null)}
       />
     </View>
+    </ScreenTransition>
   );
 }
 
